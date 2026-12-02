@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>明星卫星深度档案 - 深空漫游</title>
+  <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="../../css/subpage.css">
+</head>
+<body class="subpage-body" data-depth="2" data-nav="moons" data-page="featured-moons" data-breadcrumb="首页|index.html;卫星与小行星带|pages/moons.html;明星卫星深度档案">
+  <header id="site-header"></header>
+
+  <main class="page-main">
+    <nav id="site-breadcrumb"></nav>
+
+    <section class="page-hero">
+      <div class="page-hero-top">
+        <div>
+          <span class="page-kicker">FEATURED MOONS ARCHIVE</span>
+          <h1 class="page-title">明星卫星深度档案</h1>
+          <p class="page-lead">汇聚 12 颗太阳系代表性卫星的完整参数与探测笔记，支持由 3D 场景直达定位并一键筛选高宜居潜力世界。</p>
+        </div>
+        <a class="btn-ghost" href="../moons.html">← 返回卫星图鉴</a>
+      </div>
+    </section>
+
+    <section class="control-bar glass-panel" aria-label="宜居潜力筛选开关">
+      <button id="habitable-toggle" type="button" class="toggle-switch" aria-pressed="false">
+        <span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span>
+        <span>探寻宜居潜力（木卫二 / 土卫二 / 土卫六）</span>
+      </button>
+      <span id="featured-moons-status" class="section-sub"></span>
+    </section>
+
+    <section id="featured-moons-grid" class="cards-grid cards-grid--two" aria-label="明星卫星档案卡片"></section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/nav.js"></script>
+  <script src="../../js/subpage.js"></script>
+</body>
+</html>

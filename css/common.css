@@ -1,0 +1,579 @@
+/* ==========================================================================
+   《深空漫游：3D 太阳系交互探索站》 - 全站公共样式 (common.css)
+   深空冷调视觉体系 Design Tokens + 导航栏 + 面包屑 + 卡片 + 页脚
+   ========================================================================== */
+
+:root {
+  --bg-deep: #03040a;
+  --bg-vignette: #010206;
+  --glass-bg: rgba(12, 18, 32, 0.68);
+  --glass-bg-strong: rgba(10, 15, 28, 0.84);
+  --glass-bg-hover: rgba(20, 30, 54, 0.78);
+  --border-glow: rgba(125, 180, 255, 0.22);
+  --border-active: rgba(92, 200, 255, 0.68);
+  --accent: #5cc8ff;
+  --accent-soft: rgba(92, 200, 255, 0.16);
+  --sun-inner: #ff9d3b;
+  --sun-outer: #ff5e1a;
+  --orbit-line: rgba(140, 185, 255, 0.18);
+  --text-primary: #eef4ff;
+  --text-secondary: #8b9bb8;
+  --text-muted: #5d6e8c;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --shadow-glass: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(190, 220, 255, 0.08);
+  --transition: 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  --nav-height: 64px;
+  --max-width: 1120px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color var(--transition), opacity var(--transition);
+}
+
+a:hover {
+  color: #9be0ff;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 微弱静态深空星点背景（供二、三级页面继承） */
+body.subpage-body {
+  background-color: var(--bg-deep);
+  background-image:
+    radial-gradient(1.2px 1.2px at 8% 14%, rgba(220, 236, 255, 0.55), transparent),
+    radial-gradient(1px 1px at 22% 38%, rgba(160, 205, 255, 0.4), transparent),
+    radial-gradient(1.5px 1.5px at 36% 12%, rgba(255, 232, 196, 0.42), transparent),
+    radial-gradient(1px 1px at 54% 26%, rgba(210, 232, 255, 0.38), transparent),
+    radial-gradient(1.3px 1.3px at 71% 18%, rgba(155, 210, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 88% 31%, rgba(235, 245, 255, 0.42), transparent),
+    radial-gradient(1.2px 1.2px at 15% 74%, rgba(180, 215, 255, 0.36), transparent),
+    radial-gradient(1.4px 1.4px at 44% 82%, rgba(255, 224, 185, 0.3), transparent),
+    radial-gradient(1px 1px at 66% 68%, rgba(200, 230, 255, 0.4), transparent),
+    radial-gradient(1.3px 1.3px at 91% 79%, rgba(170, 215, 255, 0.46), transparent),
+    radial-gradient(circle at 18% 0%, rgba(42, 92, 170, 0.16), transparent 46%),
+    radial-gradient(circle at 86% 12%, rgba(255, 138, 56, 0.08), transparent 40%);
+  background-attachment: fixed;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 毛玻璃通用容器 */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-glow);
+  box-shadow: var(--shadow-glass);
+}
+
+/* ==========================================================================
+   公共顶部悬浮导航栏
+   ========================================================================== */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav-height);
+  z-index: 100;
+  background: rgba(8, 13, 24, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-glow);
+}
+
+.site-header-inner {
+  max-width: 1360px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--text-primary);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.site-brand:hover {
+  color: #ffffff;
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 38%, #ffd180 0%, var(--sun-inner) 42%, var(--sun-outer) 78%, rgba(255, 94, 26, 0.15) 100%);
+  box-shadow: 0 0 14px rgba(255, 157, 59, 0.55);
+  position: relative;
+}
+
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid rgba(92, 200, 255, 0.42);
+  transform: rotate(-22deg) scaleY(0.45);
+}
+
+.brand-title {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-title strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.brand-title small {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.site-nav-link {
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.site-nav-link:hover {
+  color: var(--text-primary);
+  background: rgba(125, 180, 255, 0.09);
+  border-color: rgba(125, 180, 255, 0.18);
+}
+
+.site-nav-link.is-active {
+  color: var(--accent);
+  background: rgba(92, 200, 255, 0.13);
+  border-color: rgba(92, 200, 255, 0.42);
+  box-shadow: 0 0 18px rgba(92, 200, 255, 0.14);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* 主页星际主题原声开关按钮（默认关闭，位于导航右上角） */
+.bgm-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: rgba(125, 180, 255, 0.08);
+  border: 1px solid rgba(125, 180, 255, 0.24);
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.bgm-toggle-btn:hover {
+  color: var(--text-primary);
+  background: rgba(92, 200, 255, 0.14);
+  border-color: rgba(92, 200, 255, 0.48);
+}
+
+.bgm-toggle-btn.is-playing {
+  color: var(--accent);
+  background: rgba(92, 200, 255, 0.18);
+  border-color: rgba(92, 200, 255, 0.68);
+  box-shadow: 0 0 18px rgba(92, 200, 255, 0.24);
+}
+
+.bgm-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  width: 12px;
+}
+
+.bgm-eq i {
+  display: block;
+  width: 2.5px;
+  height: 4px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: height 0.2s ease;
+}
+
+.bgm-toggle-btn.is-playing .bgm-eq i:nth-child(1) {
+  animation: eqBounce 0.72s ease-in-out infinite alternate;
+}
+
+.bgm-toggle-btn.is-playing .bgm-eq i:nth-child(2) {
+  animation: eqBounce 0.56s ease-in-out 0.15s infinite alternate;
+}
+
+.bgm-toggle-btn.is-playing .bgm-eq i:nth-child(3) {
+  animation: eqBounce 0.64s ease-in-out 0.3s infinite alternate;
+}
+
+@keyframes eqBounce {
+  0% {
+    height: 3px;
+  }
+  100% {
+    height: 12px;
+  }
+}
+
+/* 非等比例视觉压缩模型提示徽标（主页右上角） */
+.scale-badge-wrap {
+  position: relative;
+}
+
+.scale-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  color: #ffd6a0;
+  background: rgba(255, 157, 59, 0.12);
+  border: 1px solid rgba(255, 157, 59, 0.34);
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.scale-badge:hover {
+  background: rgba(255, 157, 59, 0.2);
+  border-color: rgba(255, 157, 59, 0.6);
+  color: #ffe8c8;
+}
+
+.scale-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sun-inner);
+  box-shadow: 0 0 8px var(--sun-inner);
+}
+
+.scale-popover {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 300px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-glow);
+  box-shadow: var(--shadow-glass);
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: all var(--transition);
+  z-index: 120;
+}
+
+.scale-badge-wrap:hover .scale-popover,
+.scale-badge-wrap:focus-within .scale-popover {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.scale-popover strong {
+  display: block;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.scale-popover-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   公共按钮 / 徽章 / 胶囊组件
+   ========================================================================== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--border-glow);
+  background: rgba(125, 180, 255, 0.1);
+  color: #cfe6ff;
+}
+
+.badge--star {
+  background: rgba(255, 157, 59, 0.16);
+  border-color: rgba(255, 157, 59, 0.42);
+  color: #ffd39b;
+}
+
+.badge--terrestrial {
+  background: rgba(92, 200, 255, 0.14);
+  border-color: rgba(92, 200, 255, 0.36);
+  color: #8ee0ff;
+}
+
+.badge--gas {
+  background: rgba(244, 186, 114, 0.15);
+  border-color: rgba(244, 186, 114, 0.38);
+  color: #ffdca8;
+}
+
+.badge--ice {
+  background: rgba(122, 162, 255, 0.16);
+  border-color: rgba(122, 162, 255, 0.4);
+  color: #bdd1ff;
+}
+
+.badge--moon {
+  background: rgba(164, 190, 232, 0.14);
+  border-color: rgba(164, 190, 232, 0.32);
+  color: #d6e4fb;
+}
+
+.badge--habitable {
+  background: rgba(62, 218, 168, 0.16);
+  border-color: rgba(62, 218, 168, 0.45);
+  color: #7bf4cc;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, rgba(92, 200, 255, 0.26), rgba(66, 148, 255, 0.24));
+  border: 1px solid rgba(92, 200, 255, 0.56);
+  color: #eef8ff;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: all var(--transition);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, rgba(92, 200, 255, 0.38), rgba(66, 148, 255, 0.36));
+  border-color: var(--accent);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 22px rgba(92, 200, 255, 0.24);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background: rgba(125, 180, 255, 0.08);
+  border: 1px solid var(--border-glow);
+  color: var(--text-primary);
+  font-size: 13px;
+  transition: all var(--transition);
+}
+
+.btn-ghost:hover {
+  background: rgba(92, 200, 255, 0.14);
+  border-color: var(--border-active);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   面包屑导航
+   ========================================================================== */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+
+.breadcrumb a {
+  color: var(--text-secondary);
+}
+
+.breadcrumb a:hover {
+  color: var(--accent);
+}
+
+.breadcrumb-sep {
+  color: var(--text-muted);
+  user-select: none;
+}
+
+.breadcrumb-current {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   公共页脚署名（由 nav.js 统一注入）
+   ========================================================================== */
+.site-footer {
+  margin-top: auto;
+  border-top: 1px solid rgba(125, 180, 255, 0.14);
+  background: rgba(6, 9, 18, 0.78);
+  padding: 24px;
+}
+
+.site-footer-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.footer-attribution {
+  max-width: 780px;
+  line-height: 1.6;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.footer-links a {
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+.footer-links a:hover {
+  color: var(--accent);
+}
+
+/* 滚动条细节 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #04060f;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(125, 180, 255, 0.24);
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(92, 200, 255, 0.42);
+}
+
+@media (max-width: 780px) {
+  .site-header-inner {
+    padding: 0 14px;
+    gap: 10px;
+  }
+  .brand-title small {
+    display: none;
+  }
+  .site-nav-link {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .scale-badge {
+    display: none;
+  }
+}

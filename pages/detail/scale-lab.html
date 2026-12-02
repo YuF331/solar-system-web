@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>真实尺度、AU 与星球体重换算器 - 深空漫游</title>
+  <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="../../css/subpage.css">
+</head>
+<body class="subpage-body" data-depth="2" data-nav="lab" data-page="scale-lab" data-breadcrumb="首页|index.html;天文实验室|pages/lab.html;真实尺度与换算器">
+  <header id="site-header"></header>
+
+  <main class="page-main">
+    <nav id="site-breadcrumb"></nav>
+
+    <section class="page-hero">
+      <div class="page-hero-top">
+        <div>
+          <span class="page-kicker">INTERACTIVE ASTRO CALCULATORS</span>
+          <h1 class="page-title">真实尺度、AU 与星球体重换算器</h1>
+          <p class="page-lead">通过两个实时互动微工具，切身感受不同星球的表面重力差异以及光束横穿太阳系的漫长旅程。</p>
+        </div>
+        <a class="btn-ghost" href="../lab.html">← 返回天文实验室</a>
+      </div>
+    </section>
+
+    <div class="disclaimer-banner" role="note">
+      <div>
+        <strong>非等比例说明：</strong>为保证交互可视性，3D 场景中的天体直径、轨道间距及公转角速度均采用非等比例视觉压缩模型，真实天体尺度请参考「天文实验室」页面数据。
+      </div>
+    </div>
+
+    <div class="lab-tool-grid">
+      <!-- 交互工具 ①：各星球体重换算器 -->
+      <section class="section-block glass-panel" style="margin-top:0;" aria-label="各星球体重换算器">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">① 各星球表面体重换算器</h2>
+            <p class="section-sub">输入您在地球上的体重（kg），实时计算在太阳及八大行星表面等效重力下的称重读数。</p>
+          </div>
+          <span class="badge badge--terrestrial">地球基准 1.00 g = 9.81 m/s²</span>
+        </div>
+
+        <div class="weight-input-row">
+          <label for="earth-weight-input" style="font-size:14px;font-weight:500;">地球体重（kg）：</label>
+          <input id="earth-weight-input" class="weight-num-input tabular" type="number" min="1" max="500" step="1" value="60">
+          <input id="earth-weight-slider" class="range-input" type="range" min="10" max="200" step="1" value="60" aria-label="调节地球体重滑块">
+        </div>
+
+        <div id="weight-results-grid" class="weight-results-grid" aria-live="polite"></div>
+      </section>
+
+      <!-- 交互工具 ②：天文单位（AU）光速耗时测算 -->
+      <section class="section-block glass-panel" style="margin-top:0;" aria-label="天文单位光速耗时测算器">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">② 天文单位（AU）光速耗时测算</h2>
+            <p id="light-target-note" class="section-sub"></p>
+          </div>
+          <span class="badge badge--star">1 AU = 1.496 亿公里</span>
+        </div>
+
+        <div id="au-planet-pills" class="pill-group" role="group" aria-label="选择目标行星"></div>
+
+        <div class="weight-input-row" style="margin-top:16px;">
+          <label for="au-slider" style="font-size:13.5px;color:var(--text-secondary);">自由拖动距日距离（0.39 – 30.05 AU）：</label>
+          <input id="au-slider" class="range-input" type="range" min="0.39" max="30.05" step="0.01" value="1.00">
+        </div>
+
+        <!-- 光束传播进度视觉条（带动态光子脉冲） -->
+        <div class="light-beam-track">
+          <div id="light-beam-bar" class="light-beam-fill" style="width:3.3%;"></div>
+        </div>
+
+        <div class="light-readout-grid tabular" aria-live="polite">
+          <div class="light-metric-box">
+            <div class="light-metric-label">距日天文单位</div>
+            <div id="light-au-val" class="light-metric-val">1.00 AU</div>
+          </div>
+          <div class="light-metric-box">
+            <div class="light-metric-label">物理空间距离</div>
+            <div id="light-km-val" class="light-metric-val">1.50 亿 km</div>
+          </div>
+          <div class="light-metric-box">
+            <div class="light-metric-label">光速单程飞行耗时</div>
+            <div id="light-time-val" class="light-metric-val">8 分 19 秒</div>
+          </div>
+        </div>
+
+        <!-- 实时光速秒表（此刻发射一束光） -->
+        <div class="photon-stopwatch">
+          <div>
+            <button id="btn-launch-photon" class="btn-primary" type="button">✦ 此刻从太阳发射一束光</button>
+          </div>
+          <div class="photon-live-stats tabular" aria-live="polite">
+            <span>已飞行：<strong id="photon-elapsed">0.0 秒</strong></span>
+            <span>实时航程：<strong id="photon-distance">0 万 km</strong></span>
+            <span>抵达当前目标进度：<strong id="photon-progress">0.00%</strong></span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/nav.js"></script>
+  <script src="../../js/subpage.js"></script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>巨行星与土星环专题 - 深空漫游</title>
+  <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="../../css/subpage.css">
+</head>
+<body class="subpage-body" data-depth="2" data-nav="planets" data-page="giants" data-breadcrumb="首页|index.html;行星总览|pages/planets.html;巨行星与土星环专题">
+  <header id="site-header"></header>
+
+  <main class="page-main">
+    <nav id="site-breadcrumb"></nav>
+
+    <section class="page-hero">
+      <div class="page-hero-top">
+        <div>
+          <span class="page-kicker">OUTER GIANT WORLDS &amp; RINGS</span>
+          <h1 class="page-title">巨行星与土星环专题（木 / 土 / 天 / 海）</h1>
+          <p class="page-lead">一键切换外太阳系气态巨行星与冰巨星档案，并在下方交互探索土星环的精细冰晶分层结构。</p>
+        </div>
+        <a class="btn-ghost" href="../planets.html">← 返回行星总览</a>
+      </div>
+    </section>
+
+    <!-- 四颗巨行星标签一键切换 -->
+    <section class="control-bar glass-panel" aria-label="巨行星切换标签">
+      <div id="giant-tabs" class="pill-group" role="tablist" aria-label="巨行星档案标签">
+        <button type="button" class="pill-btn is-active" data-giant="jupiter" role="tab">木星 Jupiter</button>
+        <button type="button" class="pill-btn" data-giant="saturn" role="tab">土星 Saturn</button>
+        <button type="button" class="pill-btn" data-giant="uranus" role="tab">天王星 Uranus</button>
+        <button type="button" class="pill-btn" data-giant="neptune" role="tab">海王星 Neptune</button>
+      </div>
+      <span class="section-sub">支持 3D 主页参数 <code>?body=saturn</code> 自动定位</span>
+    </section>
+
+    <!-- 当前选中的巨行星档案卡 -->
+    <article id="giant-hero-card" class="giant-hero-card glass-panel" aria-live="polite"></article>
+
+    <!-- 土星环分层交互示意 -->
+    <section class="section-block glass-panel" aria-label="土星环分层结构交互示意">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">土星环分层交互示意</h2>
+          <p class="section-sub">点击图示中的 C 环、B 环、卡西尼环缝或 A 环，查看各环带宽度与冰粒成分。</p>
+        </div>
+        <div id="saturn-ring-buttons" class="pill-group" role="group" aria-label="土星环带选择">
+          <button type="button" class="pill-btn" data-ring="ring-c">C 环</button>
+          <button type="button" class="pill-btn is-active" data-ring="ring-b">B 环</button>
+          <button type="button" class="pill-btn" data-ring="cassini">卡西尼环缝</button>
+          <button type="button" class="pill-btn" data-ring="ring-a">A 环</button>
+        </div>
+      </div>
+
+      <div class="split-2col">
+        <div class="svg-stage">
+          <svg viewBox="0 0 460 280" role="img" aria-label="土星环 C 环、B 环、卡西尼环缝、A 环俯视分层示意图">
+            <defs>
+              <radialGradient id="saturnBodyGrad" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#f8eac4" />
+                <stop offset="55%" stop-color="#d7b878" />
+                <stop offset="100%" stop-color="#876b3d" />
+              </radialGradient>
+            </defs>
+
+            <!-- 由外向内同心椭圆环（A环 -> 卡西尼环缝 -> B环 -> C环） -->
+            <ellipse
+              data-ring-id="ring-a"
+              class="svg-clickable"
+              cx="230"
+              cy="140"
+              rx="208"
+              ry="76"
+              fill="rgba(218, 198, 158, 0.42)"
+              stroke="rgba(255, 232, 188, 0.25)"
+              stroke-width="1"
+            />
+            <ellipse
+              data-ring-id="cassini"
+              class="svg-clickable"
+              cx="230"
+              cy="140"
+              rx="168"
+              ry="61"
+              fill="#070b16"
+              stroke="rgba(255, 232, 188, 0.25)"
+              stroke-width="1"
+            />
+            <ellipse
+              data-ring-id="ring-b"
+              class="svg-clickable"
+              cx="230"
+              cy="140"
+              rx="154"
+              ry="56"
+              fill="rgba(244, 224, 178, 0.78)"
+              stroke="#5cc8ff"
+              stroke-width="2.8"
+            />
+            <ellipse
+              data-ring-id="ring-c"
+              class="svg-clickable"
+              cx="230"
+              cy="140"
+              rx="108"
+              ry="39"
+              fill="rgba(166, 148, 122, 0.36)"
+              stroke="rgba(255, 232, 188, 0.25)"
+              stroke-width="1"
+            />
+
+            <!-- 内侧空隙与土星本体 -->
+            <ellipse cx="230" cy="140" rx="72" ry="26" fill="#050812" pointer-events="none" />
+            <circle cx="230" cy="140" r="44" fill="url(#saturnBodyGrad)" pointer-events="none" />
+
+            <!-- 环带指引文字 -->
+            <g pointer-events="none" font-size="11.5" font-weight="600" fill="#eef4ff">
+              <text x="230" y="144" text-anchor="middle" fill="#3a2810">土星</text>
+              <text x="319" y="144" text-anchor="middle" fill="#dce6f8">C</text>
+              <text x="362" y="144" text-anchor="middle" fill="#2d1e0a">B</text>
+              <text x="392" y="102" text-anchor="middle" fill="#7fd6ff">卡西尼缝</text>
+              <text x="418" y="144" text-anchor="middle" fill="#eef4ff">A</text>
+            </g>
+          </svg>
+        </div>
+
+        <div id="saturn-ring-readout" class="detail-readout" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/nav.js"></script>
+  <script src="../../js/subpage.js"></script>
+</body>
+</html>
