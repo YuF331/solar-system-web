@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>太阳物理结构与活动档案 - 深空漫游</title>
+  <link rel="stylesheet" href="../../css/common.css">
+  <link rel="stylesheet" href="../../css/subpage.css">
+</head>
+<body class="subpage-body" data-depth="2" data-nav="planets" data-page="sun" data-breadcrumb="首页|index.html;行星总览|pages/planets.html;太阳结构与能量档案">
+  <header id="site-header"></header>
+
+  <main class="page-main">
+    <nav id="site-breadcrumb"></nav>
+
+    <section class="page-hero">
+      <div class="page-hero-top">
+        <div>
+          <span class="page-kicker">G-TYPE MAIN-SEQUENCE STAR</span>
+          <h1 class="page-title">太阳物理结构与能量档案</h1>
+          <p class="page-lead">太阳占据全太阳系 99.86% 的质量。点击左侧分层剖面图的任意圈层，查看核心聚变到日冕太阳风的物理过程。</p>
+        </div>
+        <a class="btn-ghost" href="../planets.html">← 返回行星总览</a>
+      </div>
+    </section>
+
+    <!-- 可点击 SVG 太阳分层剖面交互区 -->
+    <section class="section-block glass-panel" style="margin-top:0;" aria-label="太阳内部结构交互剖面图">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">太阳五层结构交互剖面</h2>
+          <p class="section-sub">支持直接点击 SVG 同心圈层或使用上方快捷按钮切换观察。</p>
+        </div>
+        <div id="sun-layer-buttons" class="pill-group" role="group" aria-label="太阳圈层快捷切换">
+          <button type="button" class="pill-btn is-active" data-layer="core">核心区</button>
+          <button type="button" class="pill-btn" data-layer="radiative">辐射区</button>
+          <button type="button" class="pill-btn" data-layer="convective">对流区</button>
+          <button type="button" class="pill-btn" data-layer="photosphere">光球层</button>
+          <button type="button" class="pill-btn" data-layer="corona">日冕层</button>
+        </div>
+      </div>
+
+      <div class="split-2col">
+        <div class="svg-stage">
+          <svg viewBox="0 0 420 420" role="img" aria-label="可点击的太阳五层剖面结构图">
+            <defs>
+              <radialGradient id="gradCorona" cx="50%" cy="50%" r="50%">
+                <stop offset="55%" stop-color="#ff5e1a" stop-opacity="0.45" />
+                <stop offset="85%" stop-color="#ff4814" stop-opacity="0.18" />
+                <stop offset="100%" stop-color="#ff4814" stop-opacity="0.02" />
+              </radialGradient>
+              <radialGradient id="gradPhoto" cx="50%" cy="50%" r="50%">
+                <stop offset="70%" stop-color="#ff8528" />
+                <stop offset="100%" stop-color="#ff5a16" />
+              </radialGradient>
+              <radialGradient id="gradConv" cx="50%" cy="50%" r="50%">
+                <stop offset="55%" stop-color="#ffb046" />
+                <stop offset="100%" stop-color="#f27d22" />
+              </radialGradient>
+              <radialGradient id="gradRad" cx="50%" cy="50%" r="50%">
+                <stop offset="40%" stop-color="#ffe082" />
+                <stop offset="100%" stop-color="#f7b240" />
+              </radialGradient>
+              <radialGradient id="gradCore" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="70%" stop-color="#fff4bf" />
+                <stop offset="100%" stop-color="#ffd466" />
+              </radialGradient>
+            </defs>
+
+            <!-- 5. 日冕层（最外圈）+ 缓慢旋转日冕射线 -->
+            <circle data-sun-layer="corona" class="svg-clickable" cx="210" cy="210" r="192" fill="url(#gradCorona)" stroke="rgba(255,224,168,0.3)" stroke-width="1.2" />
+            <g class="sun-corona-rays" pointer-events="none" stroke="rgba(255,172,72,0.34)" stroke-width="1.6" stroke-linecap="round">
+              <line x1="210" y1="12" x2="210" y2="34" />
+              <line x1="210" y1="386" x2="210" y2="408" />
+              <line x1="12" y1="210" x2="34" y2="210" />
+              <line x1="386" y1="210" x2="408" y2="210" />
+              <line x1="70" y1="70" x2="86" y2="86" />
+              <line x1="334" y1="334" x2="350" y2="350" />
+              <line x1="350" y1="70" x2="334" y2="86" />
+              <line x1="86" y1="334" x2="70" y2="350" />
+            </g>
+            <!-- 4. 光球层 -->
+            <circle data-sun-layer="photosphere" class="svg-clickable" cx="210" cy="210" r="154" fill="url(#gradPhoto)" stroke="rgba(255,224,168,0.3)" stroke-width="1.2" />
+            <!-- 3. 对流区 -->
+            <circle data-sun-layer="convective" class="svg-clickable" cx="210" cy="210" r="130" fill="url(#gradConv)" stroke="rgba(255,224,168,0.3)" stroke-width="1.2" />
+            <circle class="sun-dash-flow" cx="210" cy="210" r="112" fill="none" stroke="rgba(255,245,205,0.38)" stroke-width="2" stroke-dasharray="10 14" pointer-events="none" />
+            <!-- 2. 辐射区 -->
+            <circle data-sun-layer="radiative" class="svg-clickable" cx="210" cy="210" r="94" fill="url(#gradRad)" stroke="rgba(255,224,168,0.3)" stroke-width="1.2" />
+            <circle class="sun-dash-flow" cx="210" cy="210" r="72" fill="none" stroke="rgba(255,255,235,0.42)" stroke-width="1.4" stroke-dasharray="4 8" pointer-events="none" />
+            <!-- 1. 核心区（呼吸脉动） -->
+            <circle data-sun-layer="core" class="svg-clickable sun-core-pulse" cx="210" cy="210" r="46" fill="url(#gradCore)" stroke="#5cc8ff" stroke-width="3.5" />
+
+            <!-- 圈层指引标注（不遮挡点击事件） -->
+            <g pointer-events="none" font-size="11.5" font-weight="600" text-anchor="middle">
+              <text x="210" y="214" fill="#3a1c00">核心区</text>
+              <text x="210" y="142" fill="#4f2600">辐射区</text>
+              <text x="210" y="102" fill="#3f1900">对流区</text>
+              <text x="210" y="72" fill="#fff5e6">光球层</text>
+              <text x="210" y="37" fill="#ffd2a6">日冕层（百万度外大气）</text>
+            </g>
+          </svg>
+        </div>
+
+        <div id="sun-layer-readout" class="detail-readout" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 太阳 NASA 六项核心物理参数 -->
+    <section class="section-block glass-panel" aria-label="太阳基础物理数据">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">太阳标准物理参数（NASA 口径）</h2>
+          <p class="section-sub">每秒核聚变损耗约 400 万吨质量化作光辐射，已稳定燃烧约 46 亿年。</p>
+        </div>
+        <a class="btn-primary" href="scale-lab.html">前往太阳重力换算 →</a>
+      </div>
+      <div id="sun-core-stats" class="giant-stats-grid"></div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="../../js/data.js"></script>
+  <script src="../../js/nav.js"></script>
+  <script src="../../js/subpage.js"></script>
+</body>
+</html>

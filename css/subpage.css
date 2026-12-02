@@ -1,0 +1,1128 @@
+/* ==========================================================================
+   《深空漫游：3D 太阳系交互探索站》 - 二/三级页面布局与交互组件样式 (css/subpage.css)
+   最大内容宽度 1120px 居中，四段式结构：面包屑 + 轻交互控制 + 可视化卡片 + 页脚
+   ========================================================================== */
+
+.page-main {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: calc(var(--nav-height) + 28px) 24px 64px;
+  flex: 1;
+}
+
+/* 顶部标题区 */
+.page-hero {
+  margin-bottom: 24px;
+}
+
+.page-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.page-kicker {
+  display: inline-block;
+  font-size: 11.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.page-title {
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  color: var(--text-primary);
+}
+
+.page-lead {
+  margin-top: 8px;
+  max-width: 720px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+/* 非等比例声明横幅 */
+.disclaimer-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 157, 59, 0.1);
+  border: 1px solid rgba(255, 157, 59, 0.32);
+  margin-bottom: 24px;
+  font-size: 13px;
+  color: #ffe3bf;
+  line-height: 1.6;
+}
+
+.disclaimer-banner strong {
+  color: #ffd089;
+  margin-right: 6px;
+}
+
+/* ==========================================================================
+   轻量控制栏（筛选胶囊 / 排序 / 开关）
+   ========================================================================== */
+.control-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  margin-bottom: 24px;
+}
+
+.pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill-btn {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: rgba(125, 180, 255, 0.06);
+  border: 1px solid rgba(125, 180, 255, 0.16);
+  transition: all var(--transition);
+}
+
+.pill-btn:hover {
+  color: var(--text-primary);
+  background: rgba(92, 200, 255, 0.12);
+  border-color: rgba(92, 200, 255, 0.38);
+}
+
+.pill-btn.is-active {
+  color: var(--accent);
+  background: rgba(92, 200, 255, 0.18);
+  border-color: rgba(92, 200, 255, 0.65);
+  box-shadow: 0 0 14px rgba(92, 200, 255, 0.16);
+}
+
+.sort-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+/* 切换开关（探寻宜居潜力等） */
+.toggle-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(62, 218, 168, 0.08);
+  border: 1px solid rgba(62, 218, 168, 0.3);
+  color: #b7f7e2;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.toggle-switch.is-on {
+  background: rgba(62, 218, 168, 0.2);
+  border-color: rgba(62, 218, 168, 0.72);
+  color: #e9fff7;
+  box-shadow: 0 0 18px rgba(62, 218, 168, 0.22);
+}
+
+.toggle-track {
+  width: 34px;
+  height: 18px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  position: relative;
+  transition: background var(--transition);
+}
+
+.toggle-switch.is-on .toggle-track {
+  background: #3edaa8;
+}
+
+.toggle-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform var(--transition);
+}
+
+.toggle-switch.is-on .toggle-thumb {
+  transform: translateX(16px);
+}
+
+/* ==========================================================================
+   天体卡片网格（planets.html / moons.html / featured-moons.html）
+   ========================================================================== */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.cards-grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.body-card {
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+  animation: cardReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 太阳分层 SVG 动态特效 */
+.sun-corona-rays {
+  transform-origin: 210px 210px;
+  animation: sunSpinSlow 42s linear infinite;
+}
+
+.sun-core-pulse {
+  transform-origin: 210px 210px;
+  animation: sunCorePulse 3.4s ease-in-out infinite;
+}
+
+.sun-dash-flow {
+  animation: sunDashFlow 14s linear infinite;
+}
+
+@keyframes sunSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sunCorePulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes sunDashFlow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+/* 类地行星真实直径比例并排可视化舞台 */
+.versus-size-stage {
+  margin-bottom: 18px;
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  background: radial-gradient(circle at 50% 50%, rgba(16, 26, 48, 0.65), rgba(5, 8, 18, 0.85));
+  border: 1px solid rgba(125, 180, 255, 0.16);
+}
+
+.versus-size-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+
+.versus-size-orbs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 44px;
+  min-height: 152px;
+  flex-wrap: wrap;
+}
+
+.versus-orb-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.versus-orb-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 132px;
+}
+
+.versus-orb-caption {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+/* scale-lab 实时光脉冲与秒表 */
+.light-beam-track {
+  position: relative;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: rgba(125, 180, 255, 0.08);
+  padding: 4px 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  margin: 10px 0 6px;
+}
+
+.light-beam-fill {
+  position: relative;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, #ff9d3b, #5cc8ff);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+
+.light-beam-fill::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 38px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.92), transparent);
+  animation: photonSweep 1.8s linear infinite;
+}
+
+@keyframes photonSweep {
+  from {
+    left: -40px;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+.photon-stopwatch {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(8, 15, 30, 0.72);
+  border: 1px solid rgba(92, 200, 255, 0.28);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.photon-live-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: 13px;
+}
+
+.photon-live-stats strong {
+  color: var(--accent);
+  font-size: 15px;
+}
+
+/* ==========================================================================
+   地球地理专题（人教版高中地理）与哈雷彗星专题样式
+   ========================================================================== */
+.geo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.world-map-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 45%, #0c2656 0%, #05122d 100%);
+}
+
+.map-continent {
+  fill: rgba(74, 152, 108, 0.78);
+  stroke: rgba(168, 224, 255, 0.42);
+  stroke-width: 0.9;
+  cursor: pointer;
+  transition: fill 0.2s ease, stroke 0.2s ease;
+}
+
+.map-continent:hover,
+.map-continent.is-active {
+  fill: rgba(92, 200, 255, 0.85);
+  stroke: #ffffff;
+  stroke-width: 1.4;
+}
+
+.map-continent--ice {
+  fill: rgba(214, 232, 250, 0.72);
+}
+
+.map-ocean-tag {
+  cursor: pointer;
+  transition: fill 0.2s ease;
+}
+
+.map-ocean-tag:hover text,
+.map-ocean-tag.is-active text {
+  fill: #ffffff;
+  font-weight: 700;
+}
+
+.map-lat-line {
+  cursor: pointer;
+}
+
+.textbook-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.textbook-card {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: rgba(6, 11, 22, 0.62);
+  border: 1px solid rgba(125, 180, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.textbook-card h3 {
+  font-size: 15.5px;
+  color: var(--accent);
+}
+
+.textbook-card ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #cfe0fa;
+  line-height: 1.6;
+}
+
+.textbook-card li strong {
+  color: var(--text-primary);
+}
+
+.formula-callout {
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(92, 200, 255, 0.12), rgba(255, 157, 59, 0.08));
+  border: 1px solid rgba(92, 200, 255, 0.34);
+  margin-bottom: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.formula-main {
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+}
+
+.formula-rule {
+  font-size: 13px;
+  color: #dbeaff;
+}
+
+.altitude-result-box {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(6, 11, 22, 0.68);
+  border: 1px solid rgba(92, 200, 255, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.altitude-angle-big {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.15;
+}
+
+.altitude-step-formula {
+  font-size: 13.5px;
+  color: #ffe2a8;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: rgba(255, 157, 59, 0.1);
+  border: 1px solid rgba(255, 157, 59, 0.28);
+}
+
+.section-highlight-glow {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 1px rgba(92, 200, 255, 0.52), 0 0 34px rgba(92, 200, 255, 0.24) !important;
+}
+
+@media (max-width: 960px) {
+  .textbook-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.body-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(92, 200, 255, 0.45);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.56), 0 0 22px rgba(92, 200, 255, 0.1);
+}
+
+.body-card.is-highlighted {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(92, 200, 255, 0.5), 0 0 32px rgba(92, 200, 255, 0.24);
+  background: rgba(18, 30, 56, 0.78);
+}
+
+.body-card.is-habitable-focus {
+  border-color: rgba(62, 218, 168, 0.65);
+  box-shadow: 0 0 24px rgba(62, 218, 168, 0.18);
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.card-sphere {
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.card-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.card-en {
+  font-size: 12px;
+  color: var(--text-secondary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.card-desc {
+  font-size: 13px;
+  color: #c8d7f0;
+  line-height: 1.65;
+}
+
+.card-specs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.spec-box {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(6, 10, 20, 0.52);
+  border: 1px solid rgba(125, 180, 255, 0.12);
+}
+
+.spec-label {
+  display: block;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.spec-val {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.card-footer {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid rgba(125, 180, 255, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.card-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.card-link:hover {
+  color: #a4e4ff;
+}
+
+/* ==========================================================================
+   区块容器与分栏布局（可视化交互区）
+   ========================================================================== */
+.section-block {
+  margin-top: 32px;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.section-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.section-sub {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.split-2col {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 24px;
+  align-items: center;
+}
+
+/* SVG 交互图容器 */
+.svg-stage {
+  width: 100%;
+  border-radius: var(--radius-md);
+  background: radial-gradient(circle at 50% 50%, rgba(16, 26, 48, 0.7), rgba(4, 7, 16, 0.9));
+  border: 1px solid rgba(125, 180, 255, 0.16);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.svg-stage svg {
+  width: 100%;
+  max-height: 380px;
+  height: auto;
+  display: block;
+}
+
+.svg-clickable {
+  cursor: pointer;
+  transition: opacity 0.2s ease, filter 0.2s ease, stroke-width 0.2s ease;
+}
+
+.svg-clickable:hover {
+  filter: brightness(1.18);
+}
+
+/* 详情动态读取卡片 */
+.detail-readout {
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: rgba(6, 11, 22, 0.62);
+  border: 1px solid rgba(125, 180, 255, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.detail-readout h3 {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.detail-readout p {
+  font-size: 13.5px;
+  color: #cfe0fa;
+  line-height: 1.7;
+}
+
+/* ==========================================================================
+   lab.html：视觉压缩 vs 真实比例对比条
+   ========================================================================== */
+.scale-compare-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.scale-track-row {
+  display: grid;
+  grid-template-columns: 96px 1fr 128px;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(6, 11, 22, 0.56);
+  border: 1px solid rgba(125, 180, 255, 0.12);
+}
+
+.scale-body-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.scale-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.scale-bar-wrap {
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: rgba(125, 180, 255, 0.08);
+  display: flex;
+  align-items: center;
+  padding: 4px 6px;
+  overflow: hidden;
+}
+
+.scale-bar-fill {
+  height: 18px;
+  border-radius: var(--radius-pill);
+  min-width: 4px;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scale-bar-metric {
+  text-align: right;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+/* 实验室入口卡片 */
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.portal-card {
+  padding: 20px;
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all var(--transition);
+}
+
+.portal-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-active);
+}
+
+.portal-card h3 {
+  font-size: 17px;
+  color: var(--text-primary);
+}
+
+.portal-card p {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* ==========================================================================
+   terrestrial.html：类地行星双星横向对比器
+   ========================================================================== */
+.versus-selectors {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.versus-select-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.versus-select-box label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.versus-select {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(8, 14, 28, 0.85);
+  border: 1px solid var(--border-glow);
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+}
+
+.versus-select:focus {
+  border-color: var(--accent);
+}
+
+.versus-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--accent);
+  background: rgba(92, 200, 255, 0.14);
+  border: 1px solid rgba(92, 200, 255, 0.44);
+}
+
+.versus-profiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.compare-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.compare-row {
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: rgba(6, 11, 22, 0.56);
+  border: 1px solid rgba(125, 180, 255, 0.12);
+}
+
+.compare-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.compare-row-title {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.compare-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.compare-bar-line {
+  display: grid;
+  grid-template-columns: 72px 1fr 126px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.compare-bar-track {
+  height: 12px;
+  border-radius: 99px;
+  background: rgba(125, 180, 255, 0.1);
+  overflow: hidden;
+}
+
+.compare-bar-inner {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.compare-bar-inner--a {
+  background: linear-gradient(90deg, #3c9bff, #5cc8ff);
+}
+
+.compare-bar-inner--b {
+  background: linear-gradient(90deg, #ff8d3b, #ffc766);
+}
+
+.compare-bar-val {
+  text-align: right;
+  color: #dbe8ff;
+}
+
+/* ==========================================================================
+   giants.html：巨行星标签切换与土星环分层
+   ========================================================================== */
+.giant-hero-card {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 24px;
+  align-items: center;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+}
+
+.giant-canvas-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+#giant-sphere-canvas {
+  width: 170px;
+  height: 170px;
+}
+
+.giant-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* ==========================================================================
+   featured-moons.html：可展开卫星深度档案
+   ========================================================================== */
+.moon-archive-extra {
+  display: none;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(125, 180, 255, 0.2);
+  font-size: 12.5px;
+  color: #c2d6f4;
+  line-height: 1.7;
+}
+
+.body-card.is-expanded .moon-archive-extra {
+  display: block;
+}
+
+/* ==========================================================================
+   scale-lab.html：体重换算器与 AU 光速耗时测算
+   ========================================================================== */
+.lab-tool-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+.weight-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.weight-num-input {
+  width: 110px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(8, 14, 28, 0.85);
+  border: 1px solid var(--border-active);
+  color: var(--accent);
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  outline: none;
+}
+
+.range-input {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  min-width: 180px;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(125, 180, 255, 0.22);
+  outline: none;
+}
+
+.range-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 12px rgba(92, 200, 255, 0.65);
+  cursor: pointer;
+}
+
+.weight-results-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.weight-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: rgba(6, 11, 22, 0.6);
+  border: 1px solid rgba(125, 180, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weight-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.weight-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.weight-meta {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.light-readout-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.light-metric-box {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: rgba(6, 11, 22, 0.62);
+  border: 1px solid rgba(125, 180, 255, 0.18);
+}
+
+.light-metric-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.light-metric-val {
+  font-size: clamp(18px, 2vw, 22px);
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 4px;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   响应式适配（1024px - 2560px 无横向滚动，移动端优雅折叠）
+   ========================================================================== */
+@media (max-width: 960px) {
+  .cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .split-2col,
+  .giant-hero-card,
+  .versus-profiles {
+    grid-template-columns: 1fr;
+  }
+  .weight-results-grid,
+  .light-readout-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .page-main {
+    padding: calc(var(--nav-height) + 18px) 16px 48px;
+  }
+  .cards-grid,
+  .cards-grid--two,
+  .portal-grid,
+  .giant-stats-grid,
+  .weight-results-grid,
+  .light-readout-grid {
+    grid-template-columns: 1fr;
+  }
+  .versus-selectors {
+    grid-template-columns: 1fr;
+  }
+  .versus-badge {
+    margin: 0 auto;
+  }
+  .scale-track-row {
+    grid-template-columns: 80px 1fr 96px;
+    gap: 8px;
+  }
+}

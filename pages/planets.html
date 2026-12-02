@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>恒星与八大行星总览 - 深空漫游</title>
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/subpage.css">
+</head>
+<body class="subpage-body" data-depth="1" data-nav="planets" data-page="planets" data-breadcrumb="首页|index.html;行星总览">
+  <header id="site-header"></header>
+
+  <main class="page-main">
+    <nav id="site-breadcrumb"></nav>
+
+    <section class="page-hero">
+      <div class="page-hero-top">
+        <div>
+          <span class="page-kicker">SOLAR SYSTEM CATALOG</span>
+          <h1 class="page-title">恒星与八大行星总览</h1>
+          <p class="page-lead">按天体类型实时筛选或按距日距离、物理直径排序，直达每一颗星球的深度物理档案。</p>
+        </div>
+        <a class="btn-ghost" href="../index.html">← 返回 3D 实时模拟</a>
+      </div>
+    </section>
+
+    <section class="control-bar glass-panel" aria-label="天体筛选与排序">
+      <div id="planet-filters" class="pill-group" role="group" aria-label="天体分类筛选">
+        <button type="button" class="pill-btn is-active" data-filter="all">全部</button>
+        <button type="button" class="pill-btn" data-filter="star">恒星</button>
+        <button type="button" class="pill-btn" data-filter="terrestrial">类地行星</button>
+        <button type="button" class="pill-btn" data-filter="gas">气态巨行星</button>
+        <button type="button" class="pill-btn" data-filter="ice">冰巨星</button>
+      </div>
+
+      <div id="planet-sorts" class="sort-group" role="group" aria-label="排序方式">
+        <span>排序：</span>
+        <button type="button" class="pill-btn is-active" data-sort="distance">按距日距离</button>
+        <button type="button" class="pill-btn" data-sort="diameter">按直径从大到小</button>
+      </div>
+    </section>
+
+    <p id="planets-count" class="section-sub" style="margin-bottom:14px;"></p>
+
+    <section id="planets-grid" class="cards-grid" aria-label="天体卡片列表"></section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/nav.js"></script>
+  <script src="../js/subpage.js"></script>
+</body>
+</html>

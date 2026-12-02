@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>深空漫游：3D 太阳系交互探索站</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body class="home-body" data-depth="0" data-nav="home" data-scale-badge="true">
+  <!-- 顶部公共悬浮导航栏（由 js/nav.js 渲染） -->
+  <header id="site-header"></header>
+
+  <!-- 底层全屏 3D 太阳系 WebGL 画布 -->
+  <main class="solar-stage" aria-label="3D 太阳系实时模拟器">
+    <canvas id="solar-canvas"></canvas>
+  </main>
+
+  <!-- 四周柔和径向暗角覆盖层（不拦截鼠标事件） -->
+  <div class="vignette-overlay" aria-hidden="true"></div>
+
+  <!-- 3D 空间投影悬浮名称标签层 -->
+  <div id="labels-layer" class="labels-layer" aria-label="天体空间名称标签"></div>
+
+  <!-- 左上角折叠式天体快选 + 轻量交互引导 -->
+  <div class="hud-top-left">
+    <div id="quick-jump-wrap" class="quick-jump-wrap">
+      <button id="btn-quick-jump" class="quick-jump-trigger" type="button" aria-expanded="false" aria-controls="quick-jump-menu">
+        <span aria-hidden="true">⌖</span>
+        <span>天体快选</span>
+      </button>
+      <div id="quick-jump-menu" class="quick-jump-menu" role="menu" aria-label="快速聚焦天体菜单">
+        <div class="quick-jump-heading">恒星与八大行星（键 0–8）</div>
+        <div id="quick-jump-planets" class="quick-jump-grid"></div>
+        <div class="quick-jump-heading" style="margin-top:10px;">明星卫星与彗星（哈雷 键 9）</div>
+        <div id="quick-jump-moons" class="quick-jump-grid"></div>
+      </div>
+    </div>
+
+    <div class="hud-hint" aria-hidden="true">
+      <span>拖拽旋转 · 滚轮缩放 · 点击天体聚焦</span>
+      <span><kbd>Space</kbd> 暂停</span>
+      <span><kbd>Esc</kbd> 复位</span>
+      <span><kbd>M</kbd> 原声</span>
+    </div>
+  </div>
+
+  <!-- 左右分栏毛玻璃天体信息面板（点击天体后滑入） -->
+  <aside id="body-info-panel" class="info-panel" aria-label="天体详情信息面板" aria-hidden="true">
+    <div class="info-panel-left">
+      <div class="info-heading">
+        <div>
+          <h2 id="panel-name-zh" class="info-title">土星</h2>
+          <span id="panel-name-en" class="info-subtitle">Saturn</span>
+        </div>
+        <span id="panel-badge" class="badge badge--gas">气态巨行星</span>
+      </div>
+
+      <div class="info-preview-box">
+        <canvas id="panel-sphere-canvas" width="112" height="112" aria-label="天体微缩球体预览"></canvas>
+      </div>
+
+      <div id="panel-stats-grid" class="info-stats-grid tabular"></div>
+    </div>
+
+    <div class="info-panel-right">
+      <div>
+        <div class="info-panel-top-row">
+          <span class="info-section-kicker">ASTRONOMY BRIEF</span>
+          <button id="btn-close-panel" class="info-close-btn" type="button" title="关闭面板（Esc）" aria-label="关闭信息面板">✕</button>
+        </div>
+        <p id="panel-summary" class="info-summary"></p>
+      </div>
+
+      <div id="panel-related-block" class="info-related-block">
+        <span id="panel-related-title" class="info-related-title">主要卫星快捷聚焦</span>
+        <div id="panel-chips" class="info-chips"></div>
+      </div>
+
+      <div class="info-panel-actions">
+        <div class="info-action-row">
+          <a id="panel-detail-link" class="btn-primary" href="pages/detail/sun.html?body=sun">查看深度档案 →</a>
+          <a class="info-scale-note" href="pages/detail/scale-lab.html">非等比例说明 ↗</a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 底部悬浮毛玻璃控制胶囊（四按钮 + 速度滑块） -->
+  <section id="control-capsule" class="control-capsule" aria-label="3D 模拟控制条">
+    <button id="btn-play-pause" class="ctrl-btn" type="button" title="暂停模拟（Space）">
+      <span id="icon-play-pause" class="ctrl-icon" aria-hidden="true">⏸</span>
+      <span id="label-play-pause" class="ctrl-btn-text">暂停</span>
+    </button>
+
+    <button id="btn-reset-view" class="ctrl-btn" type="button" title="复位全局视角（Esc）">
+      <span class="ctrl-icon" aria-hidden="true">↺</span>
+      <span class="ctrl-btn-text">复位视角</span>
+    </button>
+
+    <button id="btn-toggle-guides" class="ctrl-btn is-active" type="button" title="显示或隐藏轨道线与名称标签">
+      <span class="ctrl-icon" aria-hidden="true">◎</span>
+      <span class="ctrl-btn-text">轨道与标签</span>
+    </button>
+
+    <button id="btn-follow-mode" class="ctrl-btn" type="button" title="切换聚焦跟随与自由巡航模式">
+      <span id="icon-follow-mode" class="ctrl-icon" aria-hidden="true">⌖</span>
+      <span id="label-follow-mode" class="ctrl-btn-text">自由巡航</span>
+    </button>
+
+    <span class="ctrl-divider" aria-hidden="true"></span>
+
+    <div class="speed-control">
+      <label class="speed-label" for="speed-slider">速率</label>
+      <input id="speed-slider" class="speed-slider" type="range" min="0" max="10" step="0.5" value="1" aria-label="模拟公转与自转速度">
+      <span id="speed-readout" class="speed-readout tabular">1.0×</span>
+    </div>
+  </section>
+
+  <!-- 轻量 Toast 反馈 -->
+  <div id="home-toast" class="home-toast" role="status" aria-live="polite"></div>
+
+  <!-- Three.js CDN 或 WebGL 不可用时的友好兜底提示 -->
+  <div id="webgl-fallback" class="webgl-fallback" role="alert">
+    <div class="webgl-fallback-card glass-panel">
+      <h2>3D 引擎加载受限</h2>
+      <p id="webgl-fallback-msg">未能加载 Three.js 渲染库或当前浏览器未开启 WebGL。请检查网络连接后刷新，或直接浏览以下全离线科普子页面：</p>
+      <div class="webgl-fallback-links">
+        <a class="btn-primary" href="pages/planets.html">行星总览</a>
+        <a class="btn-ghost" href="pages/moons.html">卫星图鉴</a>
+        <a class="btn-ghost" href="pages/lab.html">天文实验室</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 同步脚本按依赖顺序加载（严禁 ES Module 与本地 fetch） -->
+  <script src="js/data.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="js/solar.js"></script>
+</body>
+</html>

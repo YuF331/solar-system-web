@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>天文尺度与科普实验室 - 深空漫游</title>
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/subpage.css">
+</head>
+<body class="subpage-body" data-depth="1" data-nav="lab" data-page="lab" data-breadcrumb="首页|index.html;天文实验室">
+  <header id="site-header"></header>
+
+  <main class="page-main">
+    <nav id="site-breadcrumb"></nav>
+
+    <section class="page-hero">
+      <div class="page-hero-top">
+        <div>
+          <span class="page-kicker">ASTRONOMY SCALE LAB</span>
+          <h1 class="page-title">天文尺度与科普实验室</h1>
+          <p class="page-lead">直观体会真实宇宙的惊人尺度差异，一键切换模型比例并进入各项深度交互实验与专题档案。</p>
+        </div>
+        <a class="btn-primary" href="detail/scale-lab.html">进入体重与光速换算器 →</a>
+      </div>
+    </section>
+
+    <div class="disclaimer-banner" role="note">
+      <div>
+        <strong>非等比例说明：</strong>为保证交互可视性，3D 场景中的天体直径、轨道间距及公转角速度均采用非等比例视觉压缩模型，真实天体尺度请参考「天文实验室」页面数据。
+      </div>
+    </div>
+
+    <!-- 视觉压缩 vs 真实比例 一键切换对比条 -->
+    <section class="section-block glass-panel" style="margin-top:0;" aria-label="天体直径比例切换对比">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">太阳与八大行星直径比例对比</h2>
+          <p id="scale-mode-note" class="section-sub"></p>
+        </div>
+        <div id="scale-mode-toggle" class="pill-group" role="group" aria-label="比例模式切换">
+          <button type="button" class="pill-btn is-active" data-mode="compressed">视觉压缩模型</button>
+          <button type="button" class="pill-btn" data-mode="real">真实直径比例</button>
+        </div>
+      </div>
+
+      <div id="scale-compare-stage" class="scale-compare-stage"></div>
+    </section>
+
+    <!-- 三级深度专题与实验室入口矩阵 -->
+    <section style="margin-top:32px;" aria-label="深度实验室与专题入口">
+      <div class="section-header">
+        <h2 class="section-title">深度交互实验室与专题档案</h2>
+        <span class="section-sub">全部 5 个三级深度探索页入口</span>
+      </div>
+
+      <div class="portal-grid">
+        <article class="portal-card glass-panel">
+          <span class="badge badge--terrestrial">交互工具</span>
+          <h3>真实尺度、AU 与星球体重换算器</h3>
+          <p>输入地球体重实时换算在太阳与八大行星上的等效重量，并动态测算光速跨越天文单位的单程耗时。</p>
+          <div class="card-footer">
+            <span class="spec-label">scale-lab.html</span>
+            <a class="card-link" href="detail/scale-lab.html">启动实验室 →</a>
+          </div>
+        </article>
+
+        <article class="portal-card glass-panel">
+          <span class="badge badge--star">恒星剖面</span>
+          <h3>太阳物理结构与活动档案</h3>
+          <p>点击太阳分层剖面图（核心、辐射区、对流区、光球层、日冕），动态探索各圈层温度与物理机制。</p>
+          <div class="card-footer">
+            <span class="spec-label">sun.html</span>
+            <a class="card-link" href="detail/sun.html?body=sun">进入档案 →</a>
+          </div>
+        </article>
+
+        <article class="portal-card glass-panel">
+          <span class="badge badge--terrestrial">双星对比</span>
+          <h3>类地行星横向对比（水 / 金 / 地 / 火）</h3>
+          <p>任选两颗岩石行星，以水平比例柱状图实时对比直径、质量、轨道周期与极端温差。</p>
+          <div class="card-footer">
+            <span class="spec-label">terrestrial.html</span>
+            <a class="card-link" href="detail/terrestrial.html?body=earth">开始对比 →</a>
+          </div>
+        </article>
+
+        <article class="portal-card glass-panel">
+          <span class="badge badge--gas">环系专题</span>
+          <h3>巨行星与土星环分层专题</h3>
+          <p>一键切换木、土、天、海四大巨行星档案，点击交互土星环示意了解 C 环、B 环、卡西尼环缝与 A 环。</p>
+          <div class="card-footer">
+            <span class="spec-label">giants.html</span>
+            <a class="card-link" href="detail/giants.html?body=saturn">查看专题 →</a>
+          </div>
+        </article>
+
+        <article class="portal-card glass-panel">
+          <span class="badge badge--habitable">生命探索</span>
+          <h3>明星卫星深度档案（12 颗卫星）</h3>
+          <p>深入浏览太阳系 12 颗主要卫星的轨道与地表笔记，一键开启「探寻宜居潜力」聚焦木卫二、土卫二与土卫六。</p>
+          <div class="card-footer">
+            <span class="spec-label">featured-moons.html</span>
+            <a class="card-link" href="detail/featured-moons.html?body=europa">探索卫星 →</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/nav.js"></script>
+  <script src="../js/subpage.js"></script>
+</body>
+</html>
