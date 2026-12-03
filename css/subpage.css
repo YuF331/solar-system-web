@@ -11,6 +11,10 @@
   flex: 1;
 }
 
+.page-main--wide {
+  max-width: 1220px;
+}
+
 /* 顶部标题区（带克制深空顶部聚光灯氛围） */
 .page-hero {
   position: relative;
@@ -54,6 +58,20 @@
   line-height: 1.22;
   color: var(--text-primary);
   text-wrap: balance;
+  animation: heroBlurFocus 0.5s var(--ease-out-expo) both;
+}
+
+@keyframes heroBlurFocus {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0px);
+  }
 }
 
 .page-lead {
@@ -217,6 +235,30 @@
   gap: 18px;
 }
 
+/* 1 + 4 + 4 太阳系结构化网格：太阳横幅居首 + 4 颗类地行星同行 + 4 颗巨行星同行 */
+.cards-grid--planets {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cards-grid--planets .body-card:not(.body-card--hero-sun) {
+  padding: 17px;
+  gap: 12px;
+}
+
+.cards-grid--planets .body-card:not(.body-card--hero-sun) .card-sphere {
+  width: 60px;
+  height: 60px;
+}
+
+.cards-grid--planets .body-card:not(.body-card--hero-sun) .card-title {
+  font-size: 16.5px;
+}
+
+.cards-grid--planets .body-card:not(.body-card--hero-sun) .spec-val {
+  font-size: 11.5px;
+}
+
 .cards-grid--two {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -234,6 +276,48 @@
     border-color 0.24s ease,
     box-shadow 0.24s ease;
   animation: cardReveal 0.42s var(--ease-out-expo) both;
+}
+
+/* 太阳全景横幅主卡（置于 .body-card 之后，确保横向两栏网格生效） */
+.body-card--hero-sun {
+  grid-column: 1 / -1;
+  padding: 22px 26px;
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: 24px;
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 12% 45%, rgba(255, 146, 54, 0.16), transparent 54%),
+    radial-gradient(ellipse at 92% 15%, rgba(92, 200, 255, 0.08), transparent 46%),
+    var(--glass-bg);
+}
+
+.hero-sun-main {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.hero-sun-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.card-sphere--lg {
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+}
+
+.hero-sun-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-specs--4col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .body-card:nth-child(2) { animation-delay: 28ms; }
@@ -270,6 +354,35 @@
 .portal-card:hover::before,
 .textbook-card:hover::before,
 .detail-readout:hover::before {
+  opacity: 1;
+}
+
+/* React Bits MagicBento 风格：鼠标追光 1px 边缘高亮边框 */
+.body-card:not(.beam-border)::after,
+.portal-card:not(.beam-border)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(116, 214, 255, 0.78),
+    rgba(116, 214, 255, 0.16) 45%,
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  transition: opacity 0.26s var(--ease-out-expo);
+  z-index: 2;
+}
+
+.body-card:not(.beam-border):hover::after,
+.portal-card:not(.beam-border):hover::after {
   opacity: 1;
 }
 
@@ -1238,6 +1351,15 @@
 /* ==========================================================================
    响应式适配（1024px - 2560px 无横向滚动，移动端优雅折叠）
    ========================================================================== */
+@media (max-width: 1080px) {
+  .cards-grid--planets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .body-card--hero-sun {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 960px) {
   .cards-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1268,6 +1390,7 @@
     padding: calc(var(--nav-height) + 18px) 16px 48px;
   }
   .cards-grid,
+  .cards-grid--planets,
   .cards-grid--two,
   .portal-grid,
   .giant-stats-grid,

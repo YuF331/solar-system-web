@@ -209,8 +209,8 @@ body.subpage-body {
   left: 0;
   right: 0;
   height: var(--nav-height);
-  z-index: 100;
-  background: rgba(6, 10, 20, 0.76);
+  z-index: 200;
+  background: rgba(6, 10, 20, 0.78);
   backdrop-filter: blur(18px) saturate(135%);
   -webkit-backdrop-filter: blur(18px) saturate(135%);
   border-bottom: 1px solid var(--border-hairline);
@@ -787,18 +787,366 @@ body.subpage-body {
   }
 }
 
-/* 尊重系统减弱动效偏好（保留清晰状态与透明度变化） */
+/* ==========================================================================
+   跨页深空跃迁动效系统（兼容 file:// 本地双击与 https:// 在线部署）
+   参考：MotionSites 电影级过渡 + Aceternity Cover 跃迁光束 + React Bits BlurText
+   ========================================================================== */
+
+/* 顶部超细激光航迹条（页面切换时冲刺，子页阅读时化作顶部滚动进度条） */
+.space-route-bar {
+  position: fixed;
+  top: calc(var(--nav-height) - 1px);
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 210;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(var(--route-progress, 0));
+  background: linear-gradient(90deg, #3b96ff 0%, #5cc8ff 52%, #ffd27d 100%);
+  box-shadow: 0 0 12px rgba(92, 200, 255, 0.65);
+  opacity: 0;
+  transition: transform 0.24s var(--ease-out-expo), opacity 0.28s ease;
+}
+
+.space-route-bar.is-active {
+  opacity: 0.95;
+}
+
+.space-route-bar.is-reading {
+  opacity: 0.72;
+  transition: transform 0.08s linear, opacity 0.28s ease;
+}
+
+/* 跨页深空跃迁幕帘（位于固定导航栏下方，确保导航条切换零闪烁） */
+.space-warp-veil {
+  position: fixed;
+  inset: var(--nav-height) 0 0 0;
+  z-index: 160;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(28, 72, 148, 0.24) 0%, rgba(4, 7, 16, 0.92) 58%, rgba(2, 4, 10, 0.98) 100%);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  transition:
+    opacity 0.24s var(--ease-out-expo),
+    backdrop-filter 0.24s ease,
+    visibility 0.24s ease;
+}
+
+.space-warp-veil.is-entering {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.space-warp-veil.is-arriving {
+  opacity: 0;
+  visibility: hidden;
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  transition:
+    opacity 0.38s var(--ease-out-expo),
+    backdrop-filter 0.34s ease,
+    visibility 0.38s ease;
+}
+
+/* Aceternity Cover 风格：径向深空跃迁光束（6 条极细光轨） */
+.warp-beams {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.warp-beam {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 240px;
+  height: 1.5px;
+  border-radius: 99px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, transparent 0%, rgba(92, 200, 255, 0.85) 55%, rgba(255, 224, 168, 0.92) 100%);
+  opacity: 0;
+}
+
+.warp-beam:nth-child(1) { transform: rotate(-162deg) translateX(48px) scaleX(0.2); }
+.warp-beam:nth-child(2) { transform: rotate(-118deg) translateX(52px) scaleX(0.2); }
+.warp-beam:nth-child(3) { transform: rotate(-28deg) translateX(48px) scaleX(0.2); }
+.warp-beam:nth-child(4) { transform: rotate(18deg) translateX(54px) scaleX(0.2); }
+.warp-beam:nth-child(5) { transform: rotate(138deg) translateX(50px) scaleX(0.2); }
+.warp-beam:nth-child(6) { transform: rotate(168deg) translateX(46px) scaleX(0.2); }
+
+.space-warp-veil.is-entering .warp-beam {
+  animation: warpStreakBurst 0.32s var(--ease-out-expo) forwards;
+}
+
+@keyframes warpStreakBurst {
+  0% {
+    opacity: 0;
+    filter: blur(0px);
+  }
+  35% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    width: 520px;
+    filter: blur(1px);
+  }
+}
+
+/* 跃迁中微弱星舰遥测坐标提示胶囊 */
+.warp-hud-pill {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
+  background: rgba(8, 15, 30, 0.86);
+  border: 1px solid rgba(114, 212, 255, 0.42);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(218, 240, 255, 0.16);
+  transform: translateY(8px) scale(0.96);
+  opacity: 0;
+  transition: transform 0.22s var(--ease-out-expo), opacity 0.2s ease;
+}
+
+.space-warp-veil.is-entering .warp-hud-pill {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.warp-hud-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5cc8ff;
+  box-shadow: 0 0 12px #5cc8ff;
+}
+
+.warp-hud-text {
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  color: #e6f4ff;
+  font-weight: 500;
+}
+
+/* 主内容区方向性离场与抵达动效（默认完全可见，永不锁死隐身） */
+.page-main,
+.solar-stage {
+  transition: transform 0.24s var(--ease-out-expo), opacity 0.22s ease, filter 0.22s ease;
+}
+
+body.page-leaving[data-tx-dir="forward"] .page-main,
+body.page-leaving[data-tx-dir="forward"] .solar-stage {
+  transform: scale(1.022);
+  opacity: 0.22;
+  filter: blur(4px);
+}
+
+body.page-leaving[data-tx-dir="back"] .page-main,
+body.page-leaving[data-tx-dir="back"] .solar-stage {
+  transform: scale(0.978);
+  opacity: 0.22;
+  filter: blur(4px);
+}
+
+body.page-leaving[data-tx-dir="left"] .page-main,
+body.page-leaving[data-tx-dir="left"] .solar-stage {
+  transform: translateX(-26px);
+  opacity: 0.22;
+  filter: blur(3px);
+}
+
+body.page-leaving[data-tx-dir="right"] .page-main,
+body.page-leaving[data-tx-dir="right"] .solar-stage {
+  transform: translateX(26px);
+  opacity: 0.22;
+  filter: blur(3px);
+}
+
+body.page-enter-forward .page-main {
+  animation: pageEnterForward 0.44s var(--ease-out-expo) both;
+}
+
+body.page-enter-back .page-main {
+  animation: pageEnterBack 0.44s var(--ease-out-expo) both;
+}
+
+body.page-enter-left .page-main {
+  animation: pageEnterLeft 0.42s var(--ease-out-expo) both;
+}
+
+body.page-enter-right .page-main {
+  animation: pageEnterRight 0.42s var(--ease-out-expo) both;
+}
+
+@keyframes pageEnterForward {
+  from {
+    opacity: 0;
+    transform: scale(0.974) translateY(10px);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes pageEnterBack {
+  from {
+    opacity: 0;
+    transform: scale(1.022) translateY(-6px);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes pageEnterLeft {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes pageEnterRight {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0px);
+  }
+}
+
+/* ==========================================================================
+   Aceternity ShootingStars 背景画布 · TracingBeam 滚动光束 · ClickSpark 画布
+   ========================================================================== */
+.shooting-stars-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+body.subpage-body .page-main,
+body.subpage-body .site-footer {
+  position: relative;
+  z-index: 2;
+}
+
+.click-spark-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 220;
+  pointer-events: none;
+}
+
+/* Aceternity TracingBeam 左侧垂直天文遥测滚动轨（宽屏 >= 1320px 显示，与左上角品牌太阳圆心 39px 同轴对齐） */
+.tracing-beam-rail {
+  position: fixed;
+  left: 38px;
+  top: calc(var(--nav-height) + 28px);
+  bottom: 44px;
+  width: 2px;
+  z-index: 80;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(130, 182, 255, 0.04) 0%,
+    rgba(130, 182, 255, 0.18) 14%,
+    rgba(130, 182, 255, 0.18) 86%,
+    rgba(130, 182, 255, 0.04) 100%
+  );
+  border-radius: 99px;
+  transition: opacity 0.28s ease;
+}
+
+.tracing-beam-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: top center;
+  transform: scaleY(var(--beam-progress, 0));
+  background: linear-gradient(180deg, rgba(92, 200, 255, 0.18) 0%, #5cc8ff 65%, #ffd27d 100%);
+  border-radius: 99px;
+}
+
+.tracing-beam-dot {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--beam-progress, 0) * 100%);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #a4e6ff;
+  box-shadow: 0 0 12px rgba(92, 200, 255, 0.9), 0 0 22px rgba(92, 200, 255, 0.45);
+}
+
+@media (max-width: 1319px) {
+  .tracing-beam-rail {
+    display: none;
+  }
+}
+
+/* 尊重系统减弱动效偏好（保留清晰状态与透明度变化，确保零内容隐藏） */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+    animation: none !important;
     transition-duration: 0.12s !important;
     scroll-behavior: auto !important;
   }
+  .page-title,
+  .body-card,
+  .page-main {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
   .beam-border::after {
-    animation: none !important;
     opacity: 0.35;
+  }
+  .shooting-stars-canvas,
+  .click-spark-canvas,
+  .warp-beams {
+    display: none !important;
+  }
+  body.page-leaving .page-main,
+  body.page-leaving .solar-stage {
+    transform: none !important;
+    filter: none !important;
   }
 }
