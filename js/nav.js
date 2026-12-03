@@ -18,7 +18,7 @@
     return "";
   }
 
-  function renderHeader(rootPrefix, activeNav, showScaleBadge) {
+  function renderHeader(rootPrefix, activeNav, showScaleBadge, txMeta) {
     var host = document.getElementById("site-header");
     if (!host) return;
 
@@ -76,10 +76,37 @@
       '  <div class="header-right">' + rightHtml + "</div>" +
       "</div>";
 
-    initNavGlider(host.querySelector(".site-nav"));
+    initNavGlider(host.querySelector(".site-nav"), txMeta);
   }
 
-  function initNavGlider(navEl) {
+  function prefersReducedMotion() {
+    return !!(global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  function readTransitionMeta() {
+    try {
+      var raw = global.sessionStorage && global.sessionStorage.getItem("solar_nav_tx");
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || !parsed.ts || Date.now() - parsed.ts > 3000) {
+        global.sessionStorage.removeItem("solar_nav_tx");
+        return null;
+      }
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function consumeTransitionMeta() {
+    var meta = readTransitionMeta();
+    try {
+      if (global.sessionStorage) global.sessionStorage.removeItem("solar_nav_tx");
+    } catch (e) {}
+    return meta;
+  }
+
+  function initNavGlider(navEl, txMeta) {
     if (!navEl) return;
     var glider = navEl.querySelector(".nav-glider");
     var links = navEl.querySelectorAll(".site-nav-link");
@@ -88,10 +115,7 @@
 
     navEl.classList.add("has-glider");
 
-    function placeOn(target, instant) {
-      if (!target) return;
-      var x = target.offsetLeft;
-      var w = target.offsetWidth;
+    function placeOnRect(x, w, instant) {
       if (w <= 0) return;
       if (instant) {
         glider.style.transition = "none";
@@ -105,8 +129,28 @@
       }
     }
 
+    function placeOn(target, instant) {
+      if (!target) return;
+      placeOnRect(target.offsetLeft, target.offsetWidth, instant);
+    }
+
     requestAnimationFrame(function () {
-      placeOn(activeLink, true);
+      var fromPrev =
+        txMeta &&
+        typeof txMeta.gliderX === "number" &&
+        typeof txMeta.gliderW === "number" &&
+        !prefersReducedMotion() &&
+        Math.abs(txMeta.gliderX - activeLink.offsetLeft) > 2;
+
+      if (fromPrev) {
+        // 跨页无缝衔接：先定位于上一页激活标签，下一帧平滑滑翔至当前页标签
+        placeOnRect(txMeta.gliderX, txMeta.gliderW, true);
+        requestAnimationFrame(function () {
+          placeOn(activeLink, false);
+        });
+      } else {
+        placeOn(activeLink, true);
+      }
     });
 
     links.forEach(function (link) {
@@ -132,11 +176,450 @@
     });
   }
 
-  /* 全局轻量鼠标星光聚光追踪（React Bits Spotlight 风格，单事件委托零负担） */
-  function initSpotlightSurfaces() {
-    if (global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
+  /* ========================================================================
+     跨页深空跃迁动效系统（兼容 file:// 与 https:// · 方向感知 + 航迹激光条）
+     ======================================================================== */
+  var ROUTE_META = {
+    "index.html": { label: "3D 太阳系实时模拟", depth: 0, navIdx: 0 },
+    "planets.html": { label: "恒星与八大行星总览", depth: 1, navIdx: 1 },
+    "moons.html": { label: "12 颗卫星与哈雷彗星", depth: 1, navIdx: 2 },
+    "lab.html": { label: "天文尺度与科普实验室", depth: 1, navIdx: 3 },
+    "sun.html": { label: "太阳物理结构档案", depth: 2, navIdx: 1 },
+    "terrestrial.html": { label: "类地行星与地球地理专题", depth: 2, navIdx: 1 },
+    "giants.html": { label: "巨行星与土星环专题", depth: 2, navIdx: 1 },
+    "featured-moons.html": { label: "明星卫星深度档案", depth: 2, navIdx: 2 },
+    "scale-lab.html": { label: "真实尺度与体重换算实验", depth: 2, navIdx: 3 }
+  };
+
+  var NAV_KEY_ORDER = { home: 0, planets: 1, moons: 2, lab: 3 };
+
+  function initPageTransitions(txMeta) {
+    var body = document.body;
+    if (!body) return;
+
+    // 注入顶部航迹激光条与深空跃迁幕帘
+    var routeBar = document.createElement("div");
+    routeBar.id = "space-route-bar";
+    routeBar.className = "space-route-bar";
+    routeBar.setAttribute("aria-hidden", "true");
+    body.appendChild(routeBar);
+
+    var veil = document.createElement("div");
+    veil.id = "space-warp-veil";
+    veil.className = "space-warp-veil";
+    veil.setAttribute("aria-hidden", "true");
+    veil.innerHTML =
+      '<div class="warp-beams">' +
+      '  <span class="warp-beam"></span><span class="warp-beam"></span>' +
+      '  <span class="warp-beam"></span><span class="warp-beam"></span>' +
+      '  <span class="warp-beam"></span><span class="warp-beam"></span>' +
+      "</div>" +
+      '<div class="warp-hud-pill">' +
+      '  <span class="warp-hud-dot"></span>' +
+      '  <span id="warp-hud-text" class="warp-hud-text">跃迁中…</span>' +
+      "</div>";
+    body.appendChild(veil);
+
+    var hudTextEl = veil.querySelector("#warp-hud-text");
+    var isNavigating = false;
+
+    // 1. 抵达入场动效（根据上一页写入的方向执行向前推近 / 向后回退 / 横向滑移）
+    if (txMeta && !prefersReducedMotion()) {
+      var enterCls = "page-enter-" + (txMeta.dir || "forward");
+      body.classList.add(enterCls);
+      routeBar.classList.add("is-active");
+      routeBar.style.setProperty("--route-progress", "0.72");
+
+      requestAnimationFrame(function () {
+        routeBar.style.setProperty("--route-progress", "1");
+      });
+
+      setTimeout(function () {
+        body.classList.remove(enterCls);
+        routeBar.classList.remove("is-active");
+        routeBar.style.setProperty("--route-progress", "0");
+      }, 480);
     }
+
+    // 2. 拦截同站 .html 跳转，播放 230ms 深空跃迁离场并写入方向与滑块状态
+    document.addEventListener("click", function (e) {
+      if (isNavigating || e.defaultPrevented) return;
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+      var link = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      if (!link) return;
+      if (link.target && link.target !== "_self") return;
+      if (link.hasAttribute("download")) return;
+
+      var rawHref = link.getAttribute("href");
+      if (!rawHref || rawHref.charAt(0) === "#" || rawHref.indexOf("javascript:") === 0) return;
+      if (/^https?:\/\//i.test(rawHref) || /^mailto:/i.test(rawHref)) return;
+      if (rawHref.indexOf(".html") === -1) return;
+
+      // 提取目标文件名判断空间方向
+      var cleanPath = rawHref.split("#")[0].split("?")[0];
+      var fileName = cleanPath.substring(cleanPath.lastIndexOf("/") + 1);
+      var currentFile = (global.location.pathname || "").split("/").pop() || "index.html";
+      if (fileName === currentFile && rawHref.indexOf("#") !== -1 && rawHref.indexOf("?") === -1) {
+        return; // 同页锚点平滑滚动交给原生处理
+      }
+
+      e.preventDefault();
+      isNavigating = true;
+
+      var curDepth = parseInt(body.getAttribute("data-depth") || "0", 10);
+      var curNav = NAV_KEY_ORDER[body.getAttribute("data-nav") || "home"];
+      if (typeof curNav !== "number") curNav = 0;
+
+      var targetInfo = ROUTE_META[fileName] || { label: "深空档案", depth: curDepth, navIdx: curNav };
+      var dir = "forward";
+      if (targetInfo.depth > curDepth) {
+        dir = "forward";
+      } else if (targetInfo.depth < curDepth) {
+        dir = "back";
+      } else if (targetInfo.navIdx > curNav) {
+        dir = "left";
+      } else if (targetInfo.navIdx < curNav) {
+        dir = "right";
+      }
+
+      // 记录当前顶部滑块位置以便跨页无缝续接
+      var activeLink = document.querySelector(".site-nav .site-nav-link.is-active");
+      var txPayload = {
+        dir: dir,
+        ts: Date.now(),
+        gliderX: activeLink ? activeLink.offsetLeft : null,
+        gliderW: activeLink ? activeLink.offsetWidth : null
+      };
+      try {
+        if (global.sessionStorage) {
+          global.sessionStorage.setItem("solar_nav_tx", JSON.stringify(txPayload));
+        }
+      } catch (err) {}
+
+      if (prefersReducedMotion()) {
+        body.style.opacity = "0.75";
+        setTimeout(function () {
+          global.location.href = link.href;
+        }, 70);
+        return;
+      }
+
+      body.setAttribute("data-tx-dir", dir);
+      body.classList.add("page-leaving");
+      if (hudTextEl) {
+        hudTextEl.textContent = "跃迁至 · " + targetInfo.label;
+      }
+      routeBar.classList.remove("is-reading");
+      routeBar.classList.add("is-active");
+      routeBar.style.setProperty("--route-progress", "0.18");
+      veil.classList.add("is-entering");
+
+      requestAnimationFrame(function () {
+        routeBar.style.setProperty("--route-progress", "0.78");
+      });
+
+      setTimeout(function () {
+        global.location.href = link.href;
+      }, 230);
+    });
+
+    // 3. 浏览器后退/前进（bfcache）恢复保护，确保幕帘永不滞留
+    global.addEventListener("pageshow", function () {
+      isNavigating = false;
+      body.classList.remove("page-leaving");
+      body.style.opacity = "";
+      veil.classList.remove("is-entering");
+      routeBar.classList.remove("is-active");
+      routeBar.style.setProperty("--route-progress", "0");
+    });
+  }
+
+  /* ========================================================================
+     Aceternity ShootingStars：子页深空流星雨轻氛围画布（标签隐藏时自动休眠）
+     ======================================================================== */
+  function initShootingStars() {
+    if (!document.body || !document.body.classList.contains("subpage-body")) return;
+    if (prefersReducedMotion()) return;
+
+    var canvas = document.createElement("canvas");
+    canvas.className = "shooting-stars-canvas";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.insertBefore(canvas, document.body.firstChild);
+
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    var w = 0;
+    var h = 0;
+    function resize() {
+      var dpr = Math.min(global.devicePixelRatio || 1, 1.5);
+      w = global.innerWidth;
+      h = global.innerHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    global.addEventListener("resize", resize);
+
+    var stars = [];
+    var nextSpawn = performance.now() + 900;
+
+    function spawnMeteor(now) {
+      var warm = Math.random() > 0.72;
+      var angle = (22 + Math.random() * 18) * (Math.PI / 180);
+      var speed = 540 + Math.random() * 340;
+      stars.push({
+        x: Math.random() * w * 0.85,
+        y: Math.random() * h * 0.42,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        len: 90 + Math.random() * 95,
+        life: 0,
+        maxLife: 0.72 + Math.random() * 0.48,
+        rgb: warm ? "255, 206, 132" : "116, 214, 255"
+      });
+      nextSpawn = now + 2400 + Math.random() * 2400;
+    }
+
+    var lastTime = performance.now();
+    function frame(now) {
+      if (document.hidden) {
+        lastTime = now;
+        requestAnimationFrame(frame);
+        return;
+      }
+      var dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      ctx.clearRect(0, 0, w, h);
+
+      if (now >= nextSpawn && stars.length < 2) {
+        spawnMeteor(now);
+      }
+
+      for (var i = stars.length - 1; i >= 0; i--) {
+        var s = stars[i];
+        s.life += dt;
+        if (s.life >= s.maxLife) {
+          stars.splice(i, 1);
+          continue;
+        }
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+
+        var prog = s.life / s.maxLife;
+        var alpha = prog < 0.2 ? prog / 0.2 : 1 - (prog - 0.2) / 0.8;
+        var norm = Math.hypot(s.vx, s.vy) || 1;
+        var tx = s.x - (s.vx / norm) * s.len;
+        var ty = s.y - (s.vy / norm) * s.len;
+
+        var grad = ctx.createLinearGradient(s.x, s.y, tx, ty);
+        grad.addColorStop(0, "rgba(255, 255, 255, " + (alpha * 0.88).toFixed(3) + ")");
+        grad.addColorStop(0.28, "rgba(" + s.rgb + ", " + (alpha * 0.56).toFixed(3) + ")");
+        grad.addColorStop(1, "rgba(" + s.rgb + ", 0)");
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.45;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(255, 255, 255, " + (alpha * 0.85).toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ========================================================================
+     Aceternity TracingBeam：子页垂直滚动光束轨 + 顶部阅读进度联动
+     ======================================================================== */
+  function initTracingBeam() {
+    if (!document.body || !document.body.classList.contains("subpage-body")) return;
+
+    var rail = document.createElement("div");
+    rail.id = "tracing-beam-rail";
+    rail.className = "tracing-beam-rail";
+    rail.setAttribute("aria-hidden", "true");
+    rail.innerHTML =
+      '<div class="tracing-beam-fill"></div>' +
+      '<div class="tracing-beam-dot"></div>';
+    document.body.appendChild(rail);
+
+    var routeBar = document.getElementById("space-route-bar");
+    var rafPending = false;
+
+    function updateProgress() {
+      rafPending = false;
+      var scrollMax = document.documentElement.scrollHeight - global.innerHeight;
+      var pct = scrollMax > 40 ? Math.max(0, Math.min(1, global.scrollY / scrollMax)) : 0;
+      rail.style.setProperty("--beam-progress", pct.toFixed(4));
+      rail.style.opacity = scrollMax > 120 ? "1" : "0";
+
+      if (routeBar && !routeBar.classList.contains("is-active")) {
+        if (pct > 0.01) {
+          routeBar.classList.add("is-reading");
+          routeBar.style.setProperty("--route-progress", pct.toFixed(4));
+        } else {
+          routeBar.classList.remove("is-reading");
+          routeBar.style.setProperty("--route-progress", "0");
+        }
+      }
+    }
+
+    function onScroll() {
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(updateProgress);
+      }
+    }
+
+    global.addEventListener("scroll", onScroll, { passive: true });
+    global.addEventListener("resize", onScroll);
+    setTimeout(updateProgress, 520);
+  }
+
+  /* ========================================================================
+     React Bits ClickSpark：星光微火花点击反馈（闲置时 0% CPU 休眠）
+     ======================================================================== */
+  function initClickSpark() {
+    if (prefersReducedMotion()) return;
+
+    var canvas = document.createElement("canvas");
+    canvas.className = "click-spark-canvas";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.appendChild(canvas);
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    var cw = 0;
+    var ch = 0;
+    function resize() {
+      var dpr = Math.min(global.devicePixelRatio || 1, 2);
+      cw = global.innerWidth;
+      ch = global.innerHeight;
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    global.addEventListener("resize", resize);
+
+    var bursts = [];
+    var rafId = null;
+
+    function renderSparks(now) {
+      ctx.clearRect(0, 0, cw, ch);
+      var alive = false;
+
+      for (var i = bursts.length - 1; i >= 0; i--) {
+        var b = bursts[i];
+        var t = (now - b.t0) / b.dur;
+        if (t >= 1) {
+          bursts.splice(i, 1);
+          continue;
+        }
+        alive = true;
+        var eased = 1 - Math.pow(1 - t, 3);
+        var dist = eased * b.radius;
+        var len = b.lineLen * (1 - eased);
+        var alpha = (1 - t) * 0.85;
+
+        ctx.strokeStyle = "rgba(" + b.rgb + ", " + alpha.toFixed(3) + ")";
+        ctx.lineWidth = 1.4;
+        ctx.lineCap = "round";
+
+        for (var k = 0; k < b.count; k++) {
+          var ang = b.rot + (k / b.count) * Math.PI * 2;
+          var x1 = b.x + Math.cos(ang) * dist;
+          var y1 = b.y + Math.sin(ang) * dist;
+          var x2 = b.x + Math.cos(ang) * (dist + len);
+          var y2 = b.y + Math.sin(ang) * (dist + len);
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+      }
+
+      if (alive) {
+        rafId = requestAnimationFrame(renderSparks);
+      } else {
+        rafId = null;
+      }
+    }
+
+    document.addEventListener("click", function (e) {
+      if (e.clientX === 0 && e.clientY === 0) return; // 键盘触发点击跳过
+      var hit = e.target && e.target.closest
+        ? e.target.closest("a, button, .pill-btn, .ctrl-btn, .body-card, .portal-card, .svg-clickable")
+        : null;
+      if (!hit) return;
+
+      var isWarm = hit.classList.contains("badge--star") || hit.classList.contains("portal-card--warm");
+      bursts.push({
+        x: e.clientX,
+        y: e.clientY,
+        t0: performance.now(),
+        dur: 340,
+        radius: 22,
+        lineLen: 9,
+        count: 8,
+        rot: Math.random() * 0.6,
+        rgb: isWarm ? "255, 200, 114" : "116, 214, 255"
+      });
+      if (!rafId) {
+        rafId = requestAnimationFrame(renderSparks);
+      }
+    });
+  }
+
+  /* ========================================================================
+     React Bits DecryptedText：子页顶部天文遥测代号轻解码动效
+     ======================================================================== */
+  function initDecryptedKickers() {
+    if (prefersReducedMotion()) return;
+    var kicker = document.querySelector(".page-hero .page-kicker");
+    if (!kicker) return;
+
+    var finalText = kicker.textContent || "";
+    if (!finalText || finalText.length < 4) return;
+    var glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·";
+    var start = performance.now();
+    var duration = 360;
+
+    function tick(now) {
+      var progress = Math.min(1, (now - start) / duration);
+      var revealed = Math.floor(progress * finalText.length);
+      var out = "";
+      for (var i = 0; i < finalText.length; i++) {
+        var ch = finalText.charAt(i);
+        if (i < revealed || ch === " " || ch === "·" || ch === "&") {
+          out += ch;
+        } else {
+          out += glyphs.charAt((i * 7 + Math.floor(now / 36)) % glyphs.length);
+        }
+      }
+      kicker.textContent = out;
+      if (progress < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        kicker.textContent = finalText;
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* 全局轻量鼠标星光聚光追踪（React Bits Spotlight + MagicBento 边框追光） */
+  function initSpotlightSurfaces() {
+    if (prefersReducedMotion()) return;
     var selector = ".spotlight-surface, .body-card, .portal-card, .textbook-card, .detail-readout";
     document.addEventListener(
       "pointermove",
@@ -489,11 +972,17 @@
     var showScaleBadge = body.getAttribute("data-scale-badge") === "true";
     var crumbsAttr = body.getAttribute("data-breadcrumb") || "";
     var rootPrefix = getRootPrefix(depth);
+    var txMeta = consumeTransitionMeta();
 
-    renderHeader(rootPrefix, activeNav, showScaleBadge);
+    renderHeader(rootPrefix, activeNav, showScaleBadge, txMeta);
     renderBreadcrumb(rootPrefix, crumbsAttr);
     renderFooter(rootPrefix);
+    initPageTransitions(txMeta);
     initSpotlightSurfaces();
+    initShootingStars();
+    initTracingBeam();
+    initClickSpark();
+    initDecryptedKickers();
   }
 
   global.SOLAR_UI = {

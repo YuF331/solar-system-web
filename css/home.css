@@ -108,9 +108,9 @@ body.home-body {
   flex-shrink: 0;
 }
 
-/* 顶部导航层级保持在画布上方 */
+/* 顶部导航层级始终位于画布与跨页跃迁幕帘上方 */
 body.home-body .site-header {
-  z-index: 10;
+  z-index: 200;
 }
 
 /* 左上角轻量交互引导与折叠式天体快选菜单 */

@@ -58,8 +58,41 @@
         countEl.textContent = "共展示 " + list.length + " 颗天体";
       }
 
+      grid.classList.toggle("cards-grid--two", list.length === 2);
+
       grid.innerHTML = list
         .map(function (b) {
+          // 太阳作为系统中心与 99.86% 质量主宰，采用全景横幅主卡（构成 1 + 4 + 4 太阳系架构网格）
+          if (b.id === "sun") {
+            return (
+              '<article class="body-card body-card--hero-sun beam-border glass-panel">' +
+              '  <div class="hero-sun-main">' +
+              '    <canvas class="card-sphere card-sphere--lg" width="96" height="96" data-sphere-id="' + b.id + '"></canvas>' +
+              '    <div class="hero-sun-copy">' +
+              '      <div class="card-title-row">' +
+              '        <h2 class="card-title">' + b.name + " · 太阳系绝对引力核心</h2>" +
+              '        <span class="badge ' + b.badgeClass + '">' + b.categoryLabel + "</span>" +
+              "      </div>" +
+              '      <span class="card-en">' + b.en + " · 占据全太阳系 99.86% 总质量</span>" +
+              '      <p class="card-desc" style="margin-top:6px;">' + b.summary + "</p>" +
+              "    </div>" +
+              "  </div>" +
+              '  <div class="hero-sun-metrics">' +
+              '    <div class="card-specs card-specs--4col tabular">' +
+              '      <div class="spec-box"><span class="spec-label">平均直径</span><span class="spec-val">' + b.diameterText + "</span></div>" +
+              '      <div class="spec-box"><span class="spec-label">恒星质量</span><span class="spec-val">' + b.massText + "</span></div>" +
+              '      <div class="spec-box"><span class="spec-label">银心公转</span><span class="spec-val">' + b.orbitalPeriodText + "</span></div>" +
+              '      <div class="spec-box"><span class="spec-label">光球温度</span><span class="spec-val">' + b.tempText + "</span></div>" +
+              "    </div>" +
+              '    <div class="card-footer">' +
+              '      <span class="spec-label">点击进入太阳五层可交互剖面与热核聚变物理档案</span>' +
+              '      <a class="btn-primary" href="' + rootPrefix + b.detailPath + '">探索太阳五层剖面 →</a>' +
+              "    </div>" +
+              "  </div>" +
+              "</article>"
+            );
+          }
+
           return (
             '<article class="body-card glass-panel">' +
             '  <div class="card-top">' +
