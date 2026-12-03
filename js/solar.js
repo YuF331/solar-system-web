@@ -905,9 +905,9 @@
         bCtx.restore();
       });
 
-      // 5. 1024×512 夜半球城市灯光贴图（含京津冀/长三角/珠三角/台湾西部走廊/成渝/日韩/欧印美等）
-      var nw = 1024;
-      var nh = 512;
+      // 5. 2048×1024 高精夜半球城市灯光贴图（含京津冀/长三角/珠三角/台湾西部走廊/成渝/日韩/欧印美等）
+      var nw = 2048;
+      var nh = 1024;
       var nCanvas = document.createElement("canvas");
       nCanvas.width = nw;
       nCanvas.height = nh;
@@ -916,20 +916,20 @@
       nCtx.fillRect(0, 0, nw, nh);
 
       var cityClusters = [
-        [117, 36, 14, 9, 44],   // 华北、京津冀与环渤海
-        [119.5, 31, 9, 6, 34],  // 长三角都市圈
-        [114, 23.2, 9, 5, 28],  // 粤港澳大湾区与东南沿海
-        [120.8, 24.0, 1.4, 2.4, 14], // 中国台湾西部城市走廊（台北-台中-高雄）
-        [105.5, 30.2, 7, 5, 18], // 成渝都市圈
-        [136.5, 35.8, 9, 5, 26], // 日本与韩国
-        [78, 26, 16, 10, 36],    // 印度恒河平原
-        [8, 49, 18, 9, 44],      // 西欧与中欧
-        [37, 55, 10, 6, 18],     // 莫斯科都市圈
-        [31.2, 30.2, 4, 4, 16],  // 尼罗河三角洲
-        [-77, 40, 16, 9, 40],    // 北美东海岸
-        [-118, 35, 8, 9, 20],    // 北美西海岸
-        [-47, -23, 8, 6, 18],    // 圣保罗/里约
-        [150, -34, 7, 5, 12]     // 澳大利亚东岸
+        [117, 36, 14, 9, 76],    // 华北、京津冀与环渤海
+        [119.5, 31, 9, 6, 58],   // 长三角都市圈
+        [114, 23.2, 9, 5, 48],   // 粤港澳大湾区与东南沿海
+        [120.8, 24.0, 1.4, 2.4, 22], // 中国台湾西部城市走廊（台北-台中-高雄）
+        [105.5, 30.2, 7, 5, 30], // 成渝都市圈
+        [136.5, 35.8, 9, 5, 46], // 日本与韩国
+        [78, 26, 16, 10, 62],    // 印度恒河平原
+        [8, 49, 18, 9, 72],      // 西欧与中欧
+        [37, 55, 10, 6, 30],     // 莫斯科都市圈
+        [31.2, 30.2, 4, 4, 26],  // 尼罗河三角洲
+        [-77, 40, 16, 9, 68],    // 北美东海岸
+        [-118, 35, 8, 9, 34],    // 北美西海岸
+        [-47, -23, 8, 6, 28],    // 圣保罗/里约
+        [150, -34, 7, 5, 20]     // 澳大利亚东岸
       ];
       var cRng = createRng(8848);
       cityClusters.forEach(function (cl) {
@@ -938,23 +938,27 @@
           var lat = cl[1] + (cRng() - 0.5) * cl[3];
           var px = ((lon + 180) / 360) * nw;
           var py = ((90 - lat) / 180) * nh;
-          var r = 1.1 + cRng() * 2.8;
-          var g = nCtx.createRadialGradient(px, py, 0, px, py, r * 2.2);
-          g.addColorStop(0, "rgba(255, 224, 142, 0.96)");
-          g.addColorStop(0.45, "rgba(255, 174, 68, 0.52)");
+          var r = 1.4 + cRng() * 3.8;
+          var g = nCtx.createRadialGradient(px, py, 0, px, py, r * 2.1);
+          g.addColorStop(0, "rgba(255, 232, 162, 0.98)");
+          g.addColorStop(0.42, "rgba(255, 176, 68, 0.54)");
           g.addColorStop(1, "rgba(255, 140, 40, 0)");
           nCtx.fillStyle = g;
           nCtx.beginPath();
-          nCtx.arc(px, py, r * 2.2, 0, Math.PI * 2);
+          nCtx.arc(px, py, r * 2.1, 0, Math.PI * 2);
           nCtx.fill();
         }
       });
 
+      var maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       var dTex = new THREE.CanvasTexture(diffCanvas);
       var bTex = new THREE.CanvasTexture(bumpCanvas);
       var rTex = new THREE.CanvasTexture(roughCanvas);
       var nTex = new THREE.CanvasTexture(nCanvas);
-      dTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      dTex.anisotropy = maxAniso;
+      bTex.anisotropy = maxAniso;
+      rTex.anisotropy = maxAniso;
+      nTex.anisotropy = maxAniso;
       dTex.needsUpdate = bTex.needsUpdate = rTex.needsUpdate = nTex.needsUpdate = true;
 
       return { map: dTex, bumpMap: bTex, roughnessMap: rTex, nightMap: nTex };
@@ -962,7 +966,7 @@
 
     /* ---------------- 地球夜半球城市灯光 GLSL 着色器 ---------------- */
     function createEarthNightLightsMesh(radius, nightTex) {
-      var geo = new THREE.SphereGeometry(radius * 1.004, 52, 36);
+      var geo = new THREE.SphereGeometry(radius * 1.004, 72, 48);
       var mat = new THREE.ShaderMaterial({
         uniforms: { uNightMap: { value: nightTex } },
         vertexShader: [
@@ -999,15 +1003,21 @@
       return new THREE.Mesh(geo, mat);
     }
 
-    /* ---------------- 电影级 FBM + 域扭曲程序化贴图生成器（供其余行星与卫星复用） ---------------- */
+    /* ---------------- 高清电影级 FBM + 域扭曲程序化贴图生成器（行星 1024×512 / 卫星 512×256 + 各向异性过滤） ---------------- */
     function generatePlanetMaps(item) {
       if (item.id === "earth") {
         return generateRealEarthMaps();
       }
       var id = item.id;
-      var isHero =
-        id === "earth" || id === "jupiter" || id === "saturn" || id === "mars" || id === "venus" || id === "neptune";
-      var w = isHero ? 512 : 256;
+      var isPlanet =
+        id === "mercury" ||
+        id === "venus" ||
+        id === "mars" ||
+        id === "jupiter" ||
+        id === "saturn" ||
+        id === "uranus" ||
+        id === "neptune";
+      var w = isPlanet ? 1024 : 512;
       var h = w / 2;
 
       var diffCanvas = document.createElement("canvas");
@@ -1018,16 +1028,19 @@
       var dData = dImg.data;
 
       var needsBump =
-        id === "earth" ||
         id === "mars" ||
         id === "mercury" ||
+        id === "venus" ||
+        id === "jupiter" ||
+        id === "saturn" ||
         id === "moon" ||
         id === "europa" ||
         id === "ganymede" ||
         id === "callisto" ||
+        id === "triton" ||
+        id === "miranda" ||
         id === "phobos" ||
         id === "deimos";
-      var needsRough = id === "earth";
 
       var bCanvas, bCtx, bImg, bData;
       if (needsBump) {
@@ -1039,19 +1052,10 @@
         bData = bImg.data;
       }
 
-      var rCanvas, rCtx, rImg, rData;
-      if (needsRough) {
-        rCanvas = document.createElement("canvas");
-        rCanvas.width = w;
-        rCanvas.height = h;
-        rCtx = rCanvas.getContext("2d");
-        rImg = rCtx.createImageData(w, h);
-        rData = rImg.data;
-      }
-
       var seed = 0;
       for (var s = 0; s < id.length; s++) seed += id.charCodeAt(s) * (s + 23);
       var palRgb = (item.palette || ["#c2d0e2", "#889cb8", "#506480", "#263448"]).map(hexToRgb);
+      var p0 = palRgb[0], p2 = palRgb[2];
 
       for (var y = 0; y < h; y++) {
         var v = y / h;
@@ -1060,144 +1064,348 @@
         for (var x = 0; x < w; x++) {
           var u = x / w;
           var idx = (y * w + x) * 4;
-          var rgb;
+          var cr = 128, cg = 128, cb = 128;
           var bumpVal = 128;
-          var roughVal = 210;
 
-          if (id === "earth") {
-            var n1 = fbm2D(u, v, 6, 3, 4, seed);
-            var n2 = fbm2D(u + n1 * 0.12, v + n1 * 0.08, 12, 6, 3, seed + 17);
-            var elev = n1 * 0.72 + n2 * 0.28 - latAbs * 0.05;
-
-            if (latAbs > 0.84 - n2 * 0.09) {
-              rgb = [235, 244, 255]; // 两极冰盖
-              bumpVal = 152;
-              roughVal = 200;
-            } else if (elev < 0.515) {
-              // 深蓝海洋与浅海陆架
-              var depthT = clamp01((elev - 0.24) / 0.275);
-              rgb = lerpColor([10, 36, 92], [28, 118, 184], Math.pow(depthT, 1.4));
-              bumpVal = 96;
-              roughVal = 54; // 海洋高光反射太阳光
-            } else {
-              // 陆地：绿地 -> 沙漠带 -> 山脉雪顶
-              var landT = clamp01((elev - 0.515) / 0.34);
-              var aridity = fbm2D(u, v, 8, 4, 2, seed + 99) * (1 - Math.abs(latAbs - 0.32) * 1.6);
-              if (landT > 0.72) {
-                rgb = lerpColor([118, 108, 96], [230, 236, 242], (landT - 0.72) / 0.28);
-              } else if (aridity > 0.44 && latAbs < 0.55) {
-                rgb = lerpColor([168, 146, 94], [198, 162, 102], landT);
-              } else {
-                rgb = lerpColor([34, 112, 68], [76, 134, 72], landT);
-              }
-              bumpVal = Math.min(255, Math.round(132 + landT * 120));
-              roughVal = 224;
-            }
-          } else if (id === "jupiter") {
-            // 域扭曲流体云带 + 涡旋扰动
-            var warp = (fbm2D(u, v, 8, 6, 3, seed + 7) - 0.5) * 0.075;
-            var eddy = (fbm2D(u + warp * 1.4, v, 16, 10, 3, seed + 41) - 0.5) * 0.032;
-            var bandPhase = (v + warp + eddy) * 14.5;
+          if (id === "jupiter") {
+            // 多层域扭曲湍流云带 + 急流涡旋 + 蓝灰节斑（NEB Festoons）+ 大红斑 + 白卵风暴
+            var warp1 = (fbm2D(u, v, 8, 6, 3, seed + 7) - 0.5) * 0.068;
+            var eddy = (fbm2D(u + warp1 * 1.5, v, 20, 12, 3, seed + 41) - 0.5) * 0.028;
+            var fine = (fbm2D(u * 1.5 + eddy, v, 32, 18, 2, seed + 83) - 0.5) * 0.015;
+            var vy = v + warp1 + eddy + fine;
+            var bandPhase = vy * 15.2;
             var bWave = 0.5 + 0.5 * Math.sin(bandPhase * Math.PI);
-            var subWave = 0.5 + 0.5 * Math.cos(bandPhase * Math.PI * 2.1 + u * 6.28);
+            var subWave = 0.5 + 0.5 * Math.cos(bandPhase * Math.PI * 2.05 + u * 6.28318 + eddy * 14.0);
+            var microStripe = 0.5 + 0.5 * Math.sin(vy * 82.0 + warp1 * 28.0);
 
-            var cCream = [240, 224, 198];
-            var cOchre = [212, 152, 98];
-            var cRust = [164, 88, 56];
-            var cSlate = [126, 104, 92];
+            // 铁锈红褐 -> 赭石橙 -> 奶油亮带
+            cr = 158 + (214 - 158) * bWave;
+            cg = 84 + (154 - 84) * bWave;
+            cb = 54 + (102 - 54) * bWave;
 
-            rgb = lerpColor(cRust, cOchre, bWave);
-            rgb = lerpColor(rgb, cCream, clamp01(subWave * 0.65));
-            if (latAbs > 0.72) {
-              rgb = lerpColor(rgb, cSlate, (latAbs - 0.72) / 0.28);
+            var creamK = clamp01(subWave * 0.62 + microStripe * 0.16);
+            cr += (244 - cr) * creamK;
+            cg += (230 - cg) * creamK;
+            cb += (206 - cb) * creamK;
+
+            // 赤道亮带（Equatorial Zone）偏暖白
+            var eqZone = Math.exp(-Math.pow((vy - 0.5) / 0.062, 2));
+            cr += (248 - cr) * eqZone * 0.45;
+            cg += (234 - cg) * eqZone * 0.45;
+            cb += (208 - cb) * eqZone * 0.45;
+
+            // 北赤道暗带（NEB）微蓝灰节斑
+            var nebMask = Math.exp(-Math.pow((vy - 0.415) / 0.032, 2));
+            var festoon = clamp01(Math.sin(u * 50.265 + warp1 * 32.0) * 0.5 + 0.5);
+            if (nebMask * festoon > 0.35) {
+              var fk = (nebMask * festoon - 0.35) * 0.72;
+              cr += (124 - cr) * fk;
+              cg += (130 - cg) * fk;
+              cb += (144 - cb) * fk;
             }
 
-            // 漩涡大红斑
-            var dx = (u - 0.62) / 0.072;
-            var dy = (v - 0.64) / 0.046;
+            // 极区蓝灰风暴帽
+            if (latAbs > 0.7) {
+              var pk = clamp01((latAbs - 0.7) / 0.3);
+              cr += (110 - cr) * pk;
+              cg += (104 - cg) * pk;
+              cb += (98 - cb) * pk;
+            }
+
+            // 标志性多环漩涡大红斑（Great Red Spot）
+            var dx = (u - 0.62) / 0.068;
+            var dy = (v - 0.64) / 0.044;
             var d2 = dx * dx + dy * dy;
-            if (d2 < 1.45) {
+            if (d2 < 1.55) {
               var dist = Math.sqrt(d2);
-              var swirl = Math.sin(dist * 9.0 + Math.atan2(dy, dx) * 2.0) * 0.5 + 0.5;
-              var spotCol = lerpColor([194, 68, 42], [238, 128, 86], swirl * 0.65);
-              var blend = clamp01(1 - (dist - 0.62) / 0.55);
-              rgb = lerpColor(rgb, spotCol, blend * 0.92);
+              var swirl = Math.sin(dist * 12.5 + Math.atan2(dy, dx) * 2.0 + eddy * 18.0) * 0.5 + 0.5;
+              var sr = 186 + (242 - 186) * swirl * 0.62;
+              var sg = 58 + (134 - 58) * swirl * 0.62;
+              var sb = 36 + (86 - 36) * swirl * 0.62;
+              var coreRing = dist < 0.38 ? 0.25 : 0;
+              sr += (216 - sr) * coreRing;
+              sg += (76 - sg) * coreRing;
+              sb += (46 - sb) * coreRing;
+              var blend = clamp01(1 - (dist - 0.58) / 0.58);
+              var rk = blend * 0.94;
+              cr += (sr - cr) * rk;
+              cg += (sg - cg) * rk;
+              cb += (sb - cb) * rk;
+              bumpVal = Math.round(140 + blend * 75);
+            } else {
+              bumpVal = Math.round(112 + creamK * 46 + microStripe * 16);
+            }
+
+            // 次级风暴白卵（Oval BA）
+            var ox = (u - 0.44) / 0.026;
+            var oy = (v - 0.71) / 0.017;
+            var od2 = ox * ox + oy * oy;
+            if (od2 < 1.0) {
+              var ok = (1 - od2) * 0.75;
+              cr += (246 - cr) * ok;
+              cg += (234 - cg) * ok;
+              cb += (214 - cb) * ok;
             }
           } else if (id === "saturn") {
-            var sw = (fbm2D(u, v, 6, 6, 3, seed + 11) - 0.5) * 0.035;
-            var sBand = 0.5 + 0.5 * Math.sin((v + sw) * 26.0);
-            var sFine = 0.5 + 0.5 * Math.cos((v + sw * 0.6) * 58.0);
-            rgb = lerpColor([180, 148, 96], [228, 210, 164], sBand * 0.75 + sFine * 0.25);
-            if (latAbs > 0.78) {
-              rgb = lerpColor(rgb, [132, 128, 108], (latAbs - 0.78) / 0.22);
+            // 卡西尼号实拍风格丝绸般柔滑氨冰云带 + 北极微蓝灰六边形急流带
+            var sw = (fbm2D(u, v, 8, 6, 3, seed + 11) - 0.5) * 0.028;
+            var sFineNoise = (fbm2D(u + sw, v, 24, 14, 2, seed + 53) - 0.5) * 0.012;
+            var sv = v + sw + sFineNoise;
+            var sBand = 0.5 + 0.5 * Math.sin(sv * 28.0);
+            var sFine = 0.5 + 0.5 * Math.cos(sv * 74.0);
+            var sMicro = 0.5 + 0.5 * Math.sin(sv * 140.0);
+            var k = clamp01(sBand * 0.62 + sFine * 0.26 + sMicro * 0.12);
+
+            cr = 176 + (236 - 176) * k;
+            cg = 148 + (216 - 148) * k;
+            cb = 98 + (168 - 98) * k;
+
+            // 赤道奶油亮带
+            var sEq = Math.exp(-Math.pow((sv - 0.5) / 0.11, 2));
+            cr += (246 - cr) * sEq * 0.35;
+            cg += (230 - cg) * sEq * 0.35;
+            cb += (186 - cb) * sEq * 0.35;
+
+            if (latAbs > 0.74) {
+              var spk = clamp01((latAbs - 0.74) / 0.26);
+              // 北极略带卡西尼冷蓝灰调，南极偏暖灰棕
+              var pr = v < 0.5 ? 116 : 138;
+              var pg = v < 0.5 ? 132 : 128;
+              var pb = v < 0.5 ? 138 : 108;
+              cr += (pr - cr) * spk * 0.82;
+              cg += (pg - cg) * spk * 0.82;
+              cb += (pb - cb) * spk * 0.82;
             }
+            bumpVal = Math.round(118 + k * 28);
           } else if (id === "venus") {
-            var vw = (fbm2D(u, v, 6, 4, 3, seed + 5) - 0.5) * 0.16;
-            var vCloud = fbm2D(u + vw, v + Math.abs(v - 0.5) * 0.25, 8, 5, 4, seed + 19);
-            rgb = lerpColor([172, 122, 54], [248, 228, 178], vCloud);
+            // 金星超级旋转硫酸云层：经典水平 Y/V 字形赤道人字纹气旋
+            var yChev = Math.abs(v - 0.5) * 0.36;
+            var vw = (fbm2D(u + yChev, v, 8, 5, 3, seed + 5) - 0.5) * 0.15;
+            var vCloud = fbm2D(u + vw + yChev * 0.6, v + vw * 0.25, 10, 6, 4, seed + 19);
+            var vStreak = 0.5 + 0.5 * Math.sin((v + vw * 0.35) * 34.0 + (u + yChev) * 6.28318);
+            var vk = clamp01(vCloud * 0.78 + vStreak * 0.22);
+            cr = 166 + (250 - 166) * vk;
+            cg = 114 + (232 - 114) * vk;
+            cb = 48 + (182 - 48) * vk;
+            bumpVal = Math.round(110 + vk * 44);
           } else if (id === "mars") {
+            // 火星高清地貌：塔尔西斯高原/奥林匹斯山、水手号大峡谷、大瑟提斯暗玄武岩区、赫拉斯盆地、极地冰冠
             var m1 = fbm2D(u, v, 8, 4, 4, seed);
-            var m2 = fbm2D(u, v, 18, 9, 3, seed + 33);
-            var mh = m1 * 0.7 + m2 * 0.3;
-            if (latAbs > 0.88 - m2 * 0.06) {
-              rgb = [238, 244, 250]; // 火星冰冠
-              bumpVal = 165;
+            var m2 = fbm2D(u, v, 24, 12, 3, seed + 33);
+            var m3 = fbm2D(u, v, 48, 24, 2, seed + 71);
+            var mh = m1 * 0.62 + m2 * 0.26 + m3 * 0.12;
+
+            if (latAbs > 0.885 - m2 * 0.055) {
+              cr = 240; cg = 246; cb = 252;
+              bumpVal = 176;
             } else {
-              rgb = lerpColor([118, 44, 24], [228, 126, 76], clamp01((mh - 0.22) / 0.6));
-              // 暗色玄武岩平原与水手号大峡谷印记
-              if (Math.abs(v - 0.52) < 0.04 && u > 0.32 && u < 0.58) {
-                rgb = lerpColor(rgb, [74, 28, 16], 0.58);
-                mh -= 0.18;
+              var mt = clamp01((mh - 0.2) / 0.62);
+              cr = 114 + (232 - 114) * mt;
+              cg = 42 + (132 - 42) * mt;
+              cb = 22 + (78 - 22) * mt;
+
+              // 大瑟提斯（Syrtis Major）暗玄武岩盾区
+              var smx = (u - 0.72) / 0.095;
+              var smy = (v - 0.44) / 0.11;
+              var smd = smx * smx + smy * smy;
+              if (smd < 1.2) {
+                var smk = clamp01((1.2 - smd) * 0.55) * (0.65 + 0.35 * m2);
+                cr += (74 - cr) * smk;
+                cg += (34 - cg) * smk;
+                cb += (24 - cb) * smk;
               }
+
+              // 塔尔西斯火山群与奥林匹斯山（Olympus Mons）高地亮尘
+              var omx = (u - 0.22) / 0.055;
+              var omy = (v - 0.39) / 0.055;
+              var omd = omx * omx + omy * omy;
+              if (omd < 1.0) {
+                var omk = 1 - Math.sqrt(omd);
+                cr += (238 - cr) * omk * 0.45;
+                cg += (158 - cg) * omk * 0.45;
+                cb += (104 - cb) * omk * 0.45;
+                mh += omk * 0.34;
+              }
+
+              // 水手号大峡谷（Valles Marineris）赤道南侧巨型裂谷
+              var vmCenter = 0.53 + Math.sin((u - 0.34) * 18.0) * 0.012 + (m2 - 0.5) * 0.014;
+              var vmDist = Math.abs(v - vmCenter);
+              if (u > 0.31 && u < 0.56 && vmDist < 0.026) {
+                var taper = Math.sin(((u - 0.31) / 0.25) * Math.PI);
+                var vmk = clamp01(1 - vmDist / (0.024 * taper + 0.002)) * 0.76;
+                cr += (62 - cr) * vmk;
+                cg += (22 - cg) * vmk;
+                cb += (14 - cb) * vmk;
+                mh -= vmk * 0.35;
+              }
+
+              // 赫拉斯盆地（Hellas Planitia）浅沙尘盆地
+              var hlx = (u - 0.76) / 0.08;
+              var hly = (v - 0.69) / 0.065;
+              if (hlx * hlx + hly * hly < 1.0) {
+                var hlk = (1 - (hlx * hlx + hly * hly)) * 0.45;
+                cr += (234 - cr) * hlk;
+                cg += (166 - cg) * hlk;
+                cb += (112 - cb) * hlk;
+                mh -= hlk * 0.22;
+              }
+
               bumpVal = Math.round(clamp01(mh) * 255);
             }
+          } else if (id === "mercury") {
+            // 水星高分辨岩质平原 + 卡路里盆地 + 细致凹凸
+            var mc1 = fbm2D(u, v, 10, 5, 4, seed);
+            var mc2 = fbm2D(u, v, 28, 14, 3, seed + 47);
+            var mch = mc1 * 0.68 + mc2 * 0.32;
+            var mct = clamp01((mch - 0.16) / 0.68);
+            cr = 92 + (196 - 92) * mct;
+            cg = 88 + (190 - 88) * mct;
+            cb = 86 + (182 - 86) * mct;
+
+            // 卡路里盆地（Caloris Basin）光滑熔岩平原
+            var cbx = (u - 0.58) / 0.075;
+            var cby = (v - 0.36) / 0.068;
+            var cbd = cbx * cbx + cby * cby;
+            if (cbd < 1.15) {
+              var cbk = clamp01(1 - cbd / 1.15);
+              cr += (178 - cr) * cbk * 0.4;
+              cg += (166 - cg) * cbk * 0.4;
+              cb += (146 - cb) * cbk * 0.4;
+              mch -= cbk * 0.14;
+            }
+            bumpVal = Math.round(clamp01(mch) * 255);
           } else if (id === "uranus") {
-            var uFbm = fbm2D(u, v, 5, 4, 3, seed);
-            rgb = lerpColor([102, 198, 214], [192, 246, 252], clamp01(0.4 + uFbm * 0.4 + latAbs * 0.22));
+            // 天王星柔和青碧甲烷层 + 细微高纬亮雾帽
+            var uFbm = fbm2D(u, v, 6, 4, 3, seed);
+            var uBand = 0.5 + 0.5 * Math.sin(v * 20.0 + uFbm * 1.4);
+            var ut = clamp01(0.32 + uFbm * 0.28 + uBand * 0.18 + latAbs * 0.28);
+            cr = 104 + (208 - 104) * ut;
+            cg = 202 + (248 - 202) * ut;
+            cb = 216 + (254 - 216) * ut;
           } else if (id === "neptune") {
-            var nw = (fbm2D(u, v, 8, 5, 3, seed + 13) - 0.5) * 0.06;
-            var nBand = 0.5 + 0.5 * Math.sin((v + nw) * 22.0);
-            var nDetail = fbm2D(u + nw, v, 12, 6, 3, seed + 29);
-            rgb = lerpColor([28, 62, 168], [94, 152, 252], nBand * 0.55 + nDetail * 0.45);
-            // 大暗斑
-            var ndx = (u - 0.44) / 0.065;
-            var ndy = (v - 0.56) / 0.042;
-            if (ndx * ndx + ndy * ndy < 1.0) {
-              rgb = lerpColor(rgb, [16, 32, 98], (1 - (ndx * ndx + ndy * ndy)) * 0.72);
+            // 海王星深蔚蓝纬向急流带 + 大暗斑 + 高空甲烷冰卷云
+            var nw = (fbm2D(u, v, 10, 6, 3, seed + 13) - 0.5) * 0.055;
+            var nBand = 0.5 + 0.5 * Math.sin((v + nw) * 26.0);
+            var nFine = 0.5 + 0.5 * Math.cos((v + nw * 0.6) * 58.0);
+            var nDetail = fbm2D(u + nw, v, 16, 8, 3, seed + 29);
+            var nt = clamp01(nBand * 0.48 + nFine * 0.18 + nDetail * 0.34);
+            cr = 24 + (102 - 24) * nt;
+            cg = 56 + (160 - 56) * nt;
+            cb = 162 + (254 - 162) * nt;
+
+            // 大暗斑（Great Dark Spot）
+            var ndx = (u - 0.44) / 0.062;
+            var ndy = (v - 0.57) / 0.04;
+            var nd2 = ndx * ndx + ndy * ndy;
+            if (nd2 < 1.0) {
+              var nk = (1 - nd2) * 0.78;
+              cr += (14 - cr) * nk;
+              cg += (28 - cg) * nk;
+              cb += (96 - cb) * nk;
+            }
+            // 大暗斑伴生亮白甲烷高空云（Companion Cloud）
+            var scx = (u - 0.47) / 0.036;
+            var scy = (v - 0.62) / 0.011;
+            if (scx * scx + scy * scy < 1.0) {
+              var sck = (1 - (scx * scx + scy * scy)) * 0.76;
+              cr += (234 - cr) * sck;
+              cg += (245 - cg) * sck;
+              cb += (255 - cb) * sck;
+            }
+          } else if (id === "moon") {
+            // 月球高分辨月海（暗玄武岩）+ 明亮月陆高地
+            var lm1 = fbm2D(u, v, 6, 3, 4, seed);
+            var lm2 = fbm2D(u, v, 18, 9, 3, seed + 61);
+            var lm = lm1 * 0.72 + lm2 * 0.28;
+            var mareMask = clamp01((0.46 - lm1) * 4.2) * (1 - latAbs * 0.55);
+            var ht = clamp01((lm - 0.2) / 0.65);
+            cr = 152 + (226 - 152) * ht;
+            cg = 154 + (226 - 154) * ht;
+            cb = 160 + (230 - 160) * ht;
+            // 暗月海压低反照率
+            cr += (86 - cr) * mareMask * 0.72;
+            cg += (90 - cg) * mareMask * 0.72;
+            cb += (98 - cb) * mareMask * 0.72;
+            bumpVal = Math.round(clamp01(lm * (1 - mareMask * 0.35)) * 255);
+          } else if (id === "titan") {
+            // 土卫六浓密橙金氮甲烷大气雾霾带 + 北极暗色极地涡旋
+            var tiN = fbm2D(u, v, 6, 4, 3, seed);
+            var tiBand = 0.5 + 0.5 * Math.sin(v * 14.0 + tiN * 0.9);
+            var tit = clamp01(tiN * 0.48 + tiBand * 0.52);
+            cr = 186 + (242 - 186) * tit;
+            cg = 128 + (194 - 128) * tit;
+            cb = 52 + (104 - 52) * tit;
+            if (v < 0.22) {
+              var hood = clamp01((0.22 - v) / 0.22) * 0.42;
+              cr += (120 - cr) * hood;
+              cg += (86 - cg) * hood;
+              cb += (48 - cb) * hood;
             }
           } else if (id === "iapetus") {
-            var inoise = fbm2D(u, v, 8, 4, 3, seed);
+            var inoise = fbm2D(u, v, 10, 5, 3, seed);
             var side = u < 0.5 ? clamp01((0.5 - u) * 8) : clamp01((u - 0.5) * 8);
             var darkFace = u < 0.5;
-            var baseCol = darkFace ? [48, 38, 34] : [224, 220, 214];
-            rgb = lerpColor(baseCol, [142, 132, 122], (1 - side) * 0.45 + inoise * 0.2);
+            var br = darkFace ? 46 : 228;
+            var bg = darkFace ? 36 : 224;
+            var bb = darkFace ? 32 : 218;
+            var ik = (1 - side) * 0.45 + inoise * 0.2;
+            cr = br + (142 - br) * ik;
+            cg = bg + (132 - bg) * ik;
+            cb = bb + (122 - bb) * ik;
           } else if (id === "io") {
-            var ioN = fbm2D(u, v, 8, 4, 4, seed);
-            rgb = lerpColor([188, 92, 34], [246, 224, 114], ioN);
-            if (fbm2D(u, v, 16, 8, 2, seed + 51) < 0.26) {
-              rgb = [54, 38, 28]; // 火山口暗斑
+            var ioN = fbm2D(u, v, 10, 5, 4, seed);
+            var ioV = fbm2D(u, v, 20, 10, 2, seed + 51);
+            cr = 188 + (248 - 188) * ioN;
+            cg = 94 + (226 - 94) * ioN;
+            cb = 32 + (112 - 32) * ioN;
+            if (ioV < 0.24) {
+              cr = 48; cg = 34; cb = 26; // 活火山暗口
+            } else if (ioV < 0.30) {
+              cr = 204; cg = 72; cb = 34; // 硫磺火山喷发红环
             }
           } else if (id === "europa") {
-            var euN = fbm2D(u, v, 6, 3, 3, seed);
-            rgb = lerpColor([204, 194, 178], [244, 240, 232], euN);
-            bumpVal = Math.round(130 + euN * 40);
+            var euN = fbm2D(u, v, 8, 4, 3, seed);
+            cr = 202 + (246 - 202) * euN;
+            cg = 194 + (242 - 194) * euN;
+            cb = 178 + (234 - 178) * euN;
+            bumpVal = Math.round(126 + euN * 36);
           } else if (id === "enceladus") {
-            var enN = fbm2D(u, v, 6, 3, 3, seed);
-            rgb = lerpColor([204, 226, 246], [250, 253, 255], enN);
-            // 南极淡蓝虎纹裂隙
-            if (v > 0.78 && Math.sin(u * 42 + enN * 6) > 0.72) {
-              rgb = [122, 190, 242];
+            var enN = fbm2D(u, v, 8, 4, 3, seed);
+            cr = 208 + (252 - 208) * enN;
+            cg = 228 + (254 - 228) * enN;
+            cb = 248 + (255 - 248) * enN;
+            // 南极冰蓝虎纹裂隙（Tiger Stripes）
+            if (v > 0.76 && Math.sin(u * 48 + enN * 7) > 0.72) {
+              cr = 108; cg = 186; cb = 244;
             }
+          } else if (id === "triton") {
+            // 海卫一粉白氮冰南极帽 + 哈密瓜地形（Cantaloupe Terrain）
+            var trN = fbm2D(u, v, 12, 6, 4, seed);
+            var trDimple = Math.sin(u * 90 + trN * 9) * Math.cos(v * 52 + trN * 7);
+            if (v > 0.54 + (trN - 0.5) * 0.14) {
+              cr = 228 + trN * 20; cg = 204 + trN * 22; cb = 208 + trN * 24;
+            } else {
+              var trt = clamp01(trN + trDimple * 0.12);
+              cr = 148 + (208 - 148) * trt;
+              cg = 142 + (192 - 142) * trt;
+              cb = 152 + (186 - 152) * trt;
+            }
+            bumpVal = Math.round(clamp01(0.5 + trDimple * 0.25 + (trN - 0.5) * 0.4) * 255);
           } else {
-            // 水星、月球及各岩质/冰质卫星通用 FBM 地表
-            var gN = fbm2D(u, v, 8, 4, 4, seed);
-            rgb = lerpColor(palRgb[2], palRgb[0], clamp01((gN - 0.18) / 0.65));
-            bumpVal = Math.round(clamp01(gN) * 255);
+            // 木卫三、木卫四、天卫五及火卫一/二高分辨地貌
+            var gN = fbm2D(u, v, 10, 5, 4, seed);
+            var gFine = fbm2D(u, v, 24, 12, 2, seed + 37);
+            var gh = gN * 0.74 + gFine * 0.26;
+            var gt = clamp01((gh - 0.18) / 0.65);
+            cr = p2[0] + (p0[0] - p2[0]) * gt;
+            cg = p2[1] + (p0[1] - p2[1]) * gt;
+            cb = p2[2] + (p0[2] - p2[2]) * gt;
+            bumpVal = Math.round(clamp01(gh) * 255);
           }
 
-          dData[idx] = rgb[0];
-          dData[idx + 1] = rgb[1];
-          dData[idx + 2] = rgb[2];
+          dData[idx] = cr < 0 ? 0 : cr > 255 ? 255 : cr | 0;
+          dData[idx + 1] = cg < 0 ? 0 : cg > 255 ? 255 : cg | 0;
+          dData[idx + 2] = cb < 0 ? 0 : cb > 255 ? 255 : cb | 0;
           dData[idx + 3] = 255;
 
           if (needsBump) {
@@ -1206,91 +1414,112 @@
             bData[idx + 2] = bumpVal;
             bData[idx + 3] = 255;
           }
-          if (needsRough) {
-            rData[idx] = roughVal;
-            rData[idx + 1] = roughVal;
-            rData[idx + 2] = roughVal;
-            rData[idx + 3] = 255;
-          }
         }
       }
 
       dCtx.putImageData(dImg, 0, 0);
       if (needsBump) bCtx.putImageData(bImg, 0, 0);
-      if (needsRough) rCtx.putImageData(rImg, 0, 0);
 
-      // 叠加陨石坑细节或冰壳裂缝
+      // 叠加高精矢量陨石坑、辐射纹、冰壳双脊裂纹与高空卷云细节
       var rng = createRng(seed * 73);
       if (id === "mercury" || id === "moon" || id === "callisto" || id === "ganymede" || id === "mars") {
-        var craterCount = id === "mars" ? 36 : 75;
+        var craterCount = id === "mars" ? 90 : id === "mercury" ? 165 : 135;
         for (var c = 0; c < craterCount; c++) {
           var cx = rng() * w;
-          var cy = h * 0.08 + rng() * h * 0.84;
-          var cr = 2 + Math.pow(rng(), 2.2) * (w * 0.042);
+          var cy = h * 0.06 + rng() * h * 0.88;
+          var crR = (isPlanet ? 2.5 : 1.8) + Math.pow(rng(), 2.3) * (w * 0.04);
 
-          dCtx.fillStyle = "rgba(0, 0, 0, 0.22)";
+          dCtx.fillStyle = id === "callisto" && rng() > 0.72 ? "rgba(225, 232, 240, 0.34)" : "rgba(0, 0, 0, 0.24)";
           dCtx.beginPath();
-          dCtx.arc(cx, cy, cr, 0, Math.PI * 2);
+          dCtx.arc(cx, cy, crR, 0, Math.PI * 2);
           dCtx.fill();
 
-          dCtx.strokeStyle = "rgba(255, 255, 255, 0.18)";
-          dCtx.lineWidth = Math.max(0.8, cr * 0.14);
+          dCtx.strokeStyle = "rgba(255, 255, 255, 0.20)";
+          dCtx.lineWidth = Math.max(0.9, crR * 0.13);
           dCtx.beginPath();
-          dCtx.arc(cx, cy, cr * 1.05, 0, Math.PI * 2);
+          dCtx.arc(cx, cy, crR * 1.05, 0, Math.PI * 2);
           dCtx.stroke();
 
+          // 水星与月球亮白辐射纹撞击坑（如第谷坑 / 柯伊伯坑）
+          if ((id === "moon" || id === "mercury") && c < 6 && crR > w * 0.01) {
+            dCtx.save();
+            dCtx.strokeStyle = "rgba(240, 244, 250, 0.16)";
+            dCtx.lineWidth = 1.4;
+            for (var ray = 0; ray < 9; ray++) {
+              var rAng = (ray / 9) * Math.PI * 2 + rng() * 0.3;
+              var rLen = crR * (2.6 + rng() * 2.8);
+              dCtx.beginPath();
+              dCtx.moveTo(cx + Math.cos(rAng) * crR, cy + Math.sin(rAng) * crR);
+              dCtx.lineTo(cx + Math.cos(rAng) * rLen, cy + Math.sin(rAng) * rLen);
+              dCtx.stroke();
+            }
+            dCtx.restore();
+          }
+
           if (needsBump) {
-            bCtx.fillStyle = "rgba(35, 35, 35, 0.55)";
+            bCtx.fillStyle = "rgba(32, 32, 32, 0.58)";
             bCtx.beginPath();
-            bCtx.arc(cx, cy, cr * 0.85, 0, Math.PI * 2);
+            bCtx.arc(cx, cy, crR * 0.84, 0, Math.PI * 2);
             bCtx.fill();
-            bCtx.strokeStyle = "rgba(245, 245, 245, 0.65)";
-            bCtx.lineWidth = Math.max(1, cr * 0.18);
+            bCtx.strokeStyle = "rgba(246, 246, 246, 0.68)";
+            bCtx.lineWidth = Math.max(1.1, crR * 0.17);
             bCtx.beginPath();
-            bCtx.arc(cx, cy, cr * 1.04, 0, Math.PI * 2);
+            bCtx.arc(cx, cy, crR * 1.04, 0, Math.PI * 2);
             bCtx.stroke();
           }
         }
       } else if (id === "europa") {
-        dCtx.strokeStyle = "rgba(148, 86, 56, 0.48)";
-        dCtx.lineWidth = 1.25;
-        for (var l = 0; l < 46; l++) {
+        // 木卫二错综复杂的红褐色冰壳构造双脊裂纹（Lineae）
+        for (var l = 0; l < 88; l++) {
           var sx = rng() * w;
           var sy = rng() * h;
-          var ex = sx + (rng() - 0.5) * w * 0.55;
-          var ey = sy + (rng() - 0.5) * h * 0.55;
+          var ex = sx + (rng() - 0.5) * w * 0.58;
+          var ey = sy + (rng() - 0.5) * h * 0.58;
+          var mx = (sx + ex) / 2 + (rng() - 0.5) * 34;
+          var my = (sy + ey) / 2 + (rng() - 0.5) * 34;
+
+          dCtx.strokeStyle = l % 3 === 0 ? "rgba(136, 74, 44, 0.54)" : "rgba(164, 104, 72, 0.36)";
+          dCtx.lineWidth = l % 4 === 0 ? 1.8 : 1.0;
           dCtx.beginPath();
           dCtx.moveTo(sx, sy);
-          dCtx.quadraticCurveTo((sx + ex) / 2 + (rng() - 0.5) * 28, (sy + ey) / 2 + (rng() - 0.5) * 28, ex, ey);
+          dCtx.quadraticCurveTo(mx, my, ex, ey);
           dCtx.stroke();
+
+          if (needsBump) {
+            bCtx.strokeStyle = "rgba(235, 235, 235, 0.45)";
+            bCtx.lineWidth = 1.4;
+            bCtx.beginPath();
+            bCtx.moveTo(sx, sy);
+            bCtx.quadraticCurveTo(mx, my, ex, ey);
+            bCtx.stroke();
+          }
         }
       } else if (id === "neptune") {
-        // 海王星高空白色卷云带
-        for (var nc = 0; nc < 24; nc++) {
-          dCtx.fillStyle = "rgba(220, 238, 255, " + (0.14 + rng() * 0.24).toFixed(2) + ")";
+        // 海王星高空白色甲烷卷云带
+        for (var nc = 0; nc < 44; nc++) {
+          dCtx.fillStyle = "rgba(226, 242, 255, " + (0.14 + rng() * 0.28).toFixed(2) + ")";
           dCtx.beginPath();
-          dCtx.ellipse(rng() * w, h * 0.16 + rng() * h * 0.68, 14 + rng() * 38, 1.5 + rng() * 3, 0, 0, Math.PI * 2);
+          dCtx.ellipse(rng() * w, h * 0.14 + rng() * h * 0.72, 22 + rng() * 68, 1.8 + rng() * 3.8, 0, 0, Math.PI * 2);
           dCtx.fill();
         }
       }
 
+      var maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       var result = { map: new THREE.CanvasTexture(diffCanvas) };
+      result.map.anisotropy = maxAniso;
       result.map.needsUpdate = true;
       if (needsBump) {
         result.bumpMap = new THREE.CanvasTexture(bCanvas);
+        result.bumpMap.anisotropy = maxAniso;
         result.bumpMap.needsUpdate = true;
-      }
-      if (needsRough) {
-        result.roughnessMap = new THREE.CanvasTexture(rCanvas);
-        result.roughnessMap.needsUpdate = true;
       }
       return result;
     }
 
-    /* ---------------- 地球独立旋转云层贴图 ---------------- */
+    /* ---------------- 地球独立旋转云层贴图（1024×512 高清信风与气旋云带） ---------------- */
     function createEarthCloudTexture() {
-      var w = 512;
-      var h = 256;
+      var w = 1024;
+      var h = 512;
       var c = document.createElement("canvas");
       c.width = w;
       c.height = h;
@@ -1300,20 +1529,23 @@
 
       for (var y = 0; y < h; y++) {
         var v = y / h;
+        // 热带辐合带（ITCZ）与中纬度西风带云量增强
+        var latZone = 0.85 + 0.18 * Math.cos((v - 0.5) * Math.PI * 4.5);
         for (var x = 0; x < w; x++) {
           var u = x / w;
-          var warp = (fbm2D(u, v, 6, 4, 3, 777) - 0.5) * 0.16;
-          var n = fbm2D(u + warp, v + warp * 0.4, 10, 6, 4, 888);
-          var alpha = clamp01((n - 0.48) * 3.4);
+          var warp = (fbm2D(u, v, 8, 5, 3, 777) - 0.5) * 0.15;
+          var n = fbm2D(u + warp, v + warp * 0.36, 12, 7, 4, 888) * latZone;
+          var alpha = clamp01((n - 0.475) * 3.5);
           var idx = (y * w + x) * 4;
-          data[idx] = 246;
-          data[idx + 1] = 250;
+          data[idx] = 248;
+          data[idx + 1] = 251;
           data[idx + 2] = 255;
-          data[idx + 3] = Math.round(alpha * 215);
+          data[idx + 3] = (alpha * 218) | 0;
         }
       }
       ctx.putImageData(img, 0, 0);
       var tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       tex.needsUpdate = true;
       return tex;
     }
@@ -1392,7 +1624,7 @@
 
     /* ---------------- 自定义 GLSL 着色器 2：向阳面菲涅尔大气散射光晕 ---------------- */
     function createAtmosphereMesh(radius, hexColor, intensity, power) {
-      var geo = new THREE.SphereGeometry(radius, 36, 26);
+      var geo = new THREE.SphereGeometry(radius, 48, 34);
       var mat = new THREE.ShaderMaterial({
         uniforms: {
           uColor: { value: new THREE.Color(hexColor) },
@@ -1451,11 +1683,11 @@
       return tex;
     }
 
-    /* ---------------- 自定义 GLSL 着色器 3：超精细土星环 + 实时行星本影 ---------------- */
+    /* ---------------- 自定义 GLSL 着色器 3：超精细 2048px 土星环 + 实时行星本影 ---------------- */
     var saturnRingUniforms = null;
     function createUltraSaturnRingTexture() {
-      var w = 1024;
-      var h = 8;
+      var w = 2048;
+      var h = 16;
       var c = document.createElement("canvas");
       c.width = w;
       c.height = h;
@@ -1467,31 +1699,42 @@
         var alpha = 0;
         var r = 232, g = 212, b = 170;
 
-        if (t > 0.04 && t < 0.25) {
-          // C 环（半透明微暗尘环）
-          alpha = (0.14 + 0.2 * ((t - 0.04) / 0.21)) * (0.72 + 0.28 * Math.sin(t * 210));
-          r = 186; g = 166; b = 136;
-        } else if (t >= 0.25 && t < 0.58) {
-          // B 环（最致密明亮冰晶主环，含密集细环纹）
-          var wave = 0.78 + 0.22 * Math.sin(t * 360) * Math.cos(t * 145);
-          alpha = (0.72 + 0.24 * rng()) * wave;
-          r = 246; g = 228; b = 186;
-        } else if (t >= 0.58 && t < 0.645) {
-          // 卡西尼环缝（清晰暗隙）
-          alpha = 0.04;
-          r = 40; g = 46; b = 62;
-        } else if (t >= 0.645 && t < 0.94) {
-          // A 环 + 恩克环缝
-          var encke = t > 0.855 && t < 0.87 ? 0.08 : 1.0;
-          var aWave = 0.82 + 0.18 * Math.sin(t * 420);
-          alpha = 0.62 * aWave * encke * (1 - Math.max(0, (t - 0.88) / 0.07));
-          r = 224; g = 204; b = 166;
+        if (t > 0.04 && t < 0.245) {
+          // C 环（半透明暗冰尘环，含麦克斯韦环缝）
+          var maxwell = t > 0.172 && t < 0.18 ? 0.12 : 1.0;
+          alpha = (0.14 + 0.22 * ((t - 0.04) / 0.205)) * (0.72 + 0.28 * Math.sin(t * 420)) * maxwell;
+          r = 186; g = 168; b = 140;
+        } else if (t >= 0.245 && t < 0.578) {
+          // B 环（最致密明亮冰晶主环，含高密度精细微环纹与冷暖微色差）
+          var wave = 0.76 + 0.16 * Math.sin(t * 720) * Math.cos(t * 290) + 0.08 * Math.sin(t * 1650);
+          var tint = 0.5 + 0.5 * Math.sin(t * 185);
+          alpha = (0.74 + 0.22 * rng()) * wave;
+          r = Math.round(238 + tint * 14);
+          g = Math.round(218 + tint * 16);
+          b = Math.round(174 + tint * 20);
+        } else if (t >= 0.578 && t < 0.642) {
+          // 卡西尼环缝（Cassini Division）
+          alpha = 0.035;
+          r = 38; g = 44; b = 60;
+        } else if (t >= 0.642 && t < 0.915) {
+          // A 环 + 恩克环缝（Encke Gap）+ 基勒环缝（Keeler Gap）
+          var encke = t > 0.848 && t < 0.861 ? 0.06 : 1.0;
+          var keeler = t > 0.902 && t < 0.908 ? 0.15 : 1.0;
+          var aWave = 0.8 + 0.14 * Math.sin(t * 880) + 0.06 * Math.cos(t * 1900);
+          alpha = 0.64 * aWave * encke * keeler * (1 - Math.max(0, (t - 0.88) / 0.045));
+          r = 224; g = 206; b = 170;
+        } else if (t >= 0.942 && t < 0.958) {
+          // 外缘纤细 F 环
+          var fProfile = Math.sin(((t - 0.942) / 0.016) * Math.PI);
+          alpha = 0.34 * fProfile;
+          r = 236; g = 226; b = 204;
         }
 
         ctx.fillStyle = "rgba(" + r + "," + g + "," + b + "," + clamp01(alpha).toFixed(3) + ")";
         ctx.fillRect(x, 0, 1, h);
       }
       var tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       tex.needsUpdate = true;
       return tex;
     }
@@ -1702,19 +1945,20 @@
       nucGeo.computeVertexNormals();
 
       var nucCanvas = document.createElement("canvas");
-      nucCanvas.width = 128;
-      nucCanvas.height = 64;
+      nucCanvas.width = 512;
+      nucCanvas.height = 256;
       var nCtx = nucCanvas.getContext("2d");
-      nCtx.fillStyle = "#2b2f38";
-      nCtx.fillRect(0, 0, 128, 64);
+      nCtx.fillStyle = "#262a34";
+      nCtx.fillRect(0, 0, 512, 256);
       var nRng = createRng(19862061);
-      for (var k = 0; k < 60; k++) {
-        nCtx.fillStyle = nRng() > 0.76 ? "rgba(182, 240, 255, 0.58)" : "rgba(14, 16, 22, 0.65)";
+      for (var k = 0; k < 220; k++) {
+        nCtx.fillStyle = nRng() > 0.78 ? "rgba(182, 240, 255, 0.54)" : "rgba(12, 15, 22, 0.66)";
         nCtx.beginPath();
-        nCtx.arc(nRng() * 128, nRng() * 64, 1.5 + nRng() * 5, 0, Math.PI * 2);
+        nCtx.arc(nRng() * 512, nRng() * 256, 2.5 + nRng() * 14, 0, Math.PI * 2);
         nCtx.fill();
       }
       var nucTex = new THREE.CanvasTexture(nucCanvas);
+      nucTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       nucTex.needsUpdate = true;
 
       var nucleusMesh = new THREE.Mesh(
@@ -2095,8 +2339,8 @@
 
     // 1. 构建太阳与八大行星
     DATA.bodies.forEach(function (body) {
-      var segW = body.id === "earth" ? 96 : 52;
-      var segH = body.id === "earth" ? 64 : 36;
+      var segW = body.id === "earth" ? 96 : 72;
+      var segH = body.id === "earth" ? 64 : 48;
       var geo = new THREE.SphereGeometry(body.scene.radius, segW, segH);
       var mat;
 
@@ -2106,12 +2350,21 @@
         var maps = generatePlanetMaps(body);
         var stdOpts = {
           map: maps.map,
-          roughness: body.id === "earth" ? 0.92 : 0.84,
+          roughness: body.id === "earth" ? 0.92 : body.id === "jupiter" || body.id === "saturn" ? 0.78 : 0.84,
           metalness: body.id === "earth" ? 0.08 : 0.04
         };
         if (maps.bumpMap) {
           stdOpts.bumpMap = maps.bumpMap;
-          stdOpts.bumpScale = body.id === "mars" ? 0.055 : body.id === "earth" ? 0.052 : 0.04;
+          stdOpts.bumpScale =
+            body.id === "mars"
+              ? 0.058
+              : body.id === "earth"
+                ? 0.054
+                : body.id === "mercury"
+                  ? 0.048
+                  : body.id === "jupiter" || body.id === "saturn" || body.id === "venus"
+                    ? 0.016
+                    : 0.04;
         }
         if (maps.roughnessMap) {
           stdOpts.roughnessMap = maps.roughnessMap;
@@ -2142,7 +2395,7 @@
         }
 
         // 地球轻盈独立旋转云层球体（保留清晰海陆与岛屿轮廓）
-        var cloudGeo = new THREE.SphereGeometry(body.scene.radius * 1.02, 72, 48);
+        var cloudGeo = new THREE.SphereGeometry(body.scene.radius * 1.02, 84, 56);
         var cloudMat = new THREE.MeshStandardMaterial({
           map: createEarthCloudTexture(),
           transparent: true,
@@ -2274,7 +2527,7 @@
       if (!parentEntry) return;
 
       var maps = generatePlanetMaps(moon);
-      var geo = new THREE.SphereGeometry(moon.scene.radius, 28, 20);
+      var geo = new THREE.SphereGeometry(moon.scene.radius, 40, 28);
       var matOpts = {
         map: maps.map,
         roughness: 0.88,
@@ -2508,6 +2761,12 @@
         btnPlayPause.title = "暂停模拟（Space）";
         speedReadout.textContent = state.targetSpeed.toFixed(1) + "×";
         speedReadout.classList.remove("is-paused");
+      }
+
+      if (speedSlider) {
+        var maxSpd = parseFloat(speedSlider.max) || 10;
+        var pct = state.isPaused ? 0 : Math.max(0, Math.min(100, (state.targetSpeed / maxSpd) * 100));
+        speedSlider.style.setProperty("--speed-pct", pct.toFixed(1) + "%");
       }
 
       btnToggleGuides.classList.toggle("is-active", state.showGuides);
