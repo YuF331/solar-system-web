@@ -55,72 +55,114 @@
 
       <div class="split-2col">
         <div class="svg-stage">
-          <svg viewBox="0 0 460 280" role="img" aria-label="土星环 C 环、B 环、卡西尼环缝、A 环俯视分层示意图">
+          <svg viewBox="0 0 480 300" role="img" aria-labelledby="saturn-ring-title saturn-ring-desc">
+            <title id="saturn-ring-title">土星环 C 环、B 环、卡西尼环缝与 A 环径向分层图</title>
+            <desc id="saturn-ring-desc">展示土星本体及同心冰晶光环的径向距离标尺，点击可查看各环带宽度与物理结构。</desc>
             <defs>
               <radialGradient id="saturnBodyGrad" cx="35%" cy="35%" r="65%">
-                <stop offset="0%" stop-color="#f8eac4" />
-                <stop offset="55%" stop-color="#d7b878" />
-                <stop offset="100%" stop-color="#876b3d" />
+                <stop offset="0%" stop-color="#f9edd0" />
+                <stop offset="56%" stop-color="#d7b878" />
+                <stop offset="100%" stop-color="#7c6036" />
               </radialGradient>
             </defs>
+
+            <!-- 精细参考十字轴线 -->
+            <g pointer-events="none" stroke="rgba(140,185,255,0.1)" stroke-width="1">
+              <line x1="20" y1="146" x2="460" y2="146" stroke-dasharray="3 5" />
+              <line x1="240" y1="24" x2="240" y2="256" stroke-dasharray="3 5" />
+            </g>
 
             <!-- 由外向内同心椭圆环（A环 -> 卡西尼环缝 -> B环 -> C环） -->
             <ellipse
               data-ring-id="ring-a"
               class="svg-clickable"
-              cx="230"
-              cy="140"
-              rx="208"
+              cx="240"
+              cy="146"
+              rx="212"
               ry="76"
               fill="rgba(218, 198, 158, 0.42)"
-              stroke="rgba(255, 232, 188, 0.25)"
+              stroke="rgba(255, 232, 188, 0.28)"
               stroke-width="1"
             />
+            <!-- 恩克环缝细线装饰 -->
+            <ellipse cx="240" cy="146" rx="198" ry="71" fill="none" stroke="rgba(6,10,22,0.58)" stroke-width="1.6" pointer-events="none" />
             <ellipse
               data-ring-id="cassini"
               class="svg-clickable"
-              cx="230"
-              cy="140"
-              rx="168"
-              ry="61"
-              fill="#070b16"
-              stroke="rgba(255, 232, 188, 0.25)"
+              cx="240"
+              cy="146"
+              rx="172"
+              ry="61.5"
+              fill="#070c18"
+              stroke="rgba(255, 232, 188, 0.28)"
               stroke-width="1"
             />
             <ellipse
               data-ring-id="ring-b"
               class="svg-clickable"
-              cx="230"
-              cy="140"
-              rx="154"
+              cx="240"
+              cy="146"
+              rx="156"
               ry="56"
-              fill="rgba(244, 224, 178, 0.78)"
+              fill="rgba(244, 224, 178, 0.8)"
               stroke="#5cc8ff"
               stroke-width="2.8"
             />
             <ellipse
               data-ring-id="ring-c"
               class="svg-clickable"
-              cx="230"
-              cy="140"
-              rx="108"
-              ry="39"
+              cx="240"
+              cy="146"
+              rx="110"
+              ry="39.5"
               fill="rgba(166, 148, 122, 0.36)"
               stroke="rgba(255, 232, 188, 0.25)"
               stroke-width="1"
             />
 
             <!-- 内侧空隙与土星本体 -->
-            <ellipse cx="230" cy="140" rx="72" ry="26" fill="#050812" pointer-events="none" />
-            <circle cx="230" cy="140" r="44" fill="url(#saturnBodyGrad)" pointer-events="none" />
+            <ellipse cx="240" cy="146" rx="74" ry="26.5" fill="#050812" pointer-events="none" />
+            <circle cx="240" cy="146" r="44" fill="url(#saturnBodyGrad)" stroke="rgba(255,232,188,0.34)" stroke-width="1" pointer-events="none" />
+            <text x="240" y="150" text-anchor="middle" fill="#3a2810" font-size="11.5" font-weight="700" pointer-events="none">土星本体</text>
 
-            <!-- 环带指引文字 -->
-            <g pointer-events="none" font-size="11.5" font-weight="600" fill="#eef4ff">
-              <text x="230" y="144" text-anchor="middle" fill="#3a2810">土星</text>
-              <text x="319" y="144" text-anchor="middle" fill="#dce6f8">C</text>
-              <text x="362" y="144" text-anchor="middle" fill="#2d1e0a">B</text>
-              <text x="392" y="102" text-anchor="middle" fill="#7fd6ff">卡西尼缝</text>
-              <text x="418" y="144" text-anchor="middle" fill="#eef4ff">A</text>
+            <!-- 正交引线 + 深色遮罩标签（符合 diagram-design 零压线原则） -->
+            <g pointer-events="none" font-size="10.5">
+              <!-- C 环 -->
+              <polyline points="150,146 150,56 122,56" fill="none" stroke="rgba(198,214,240,0.52)" stroke-width="1.1" />
+              <circle cx="150" cy="146" r="2.6" fill="#d2def4" />
+              <rect x="44" y="42" width="76" height="24" rx="5" fill="rgba(6,11,24,0.9)" stroke="rgba(166,184,214,0.32)" stroke-width="1" />
+              <text x="82" y="58" text-anchor="middle" fill="#dce6f8" font-weight="600">C 环 (暗尘)</text>
+
+              <!-- B 环 -->
+              <polyline points="240,94 240,42" fill="none" stroke="rgba(92,200,255,0.75)" stroke-width="1.2" />
+              <circle cx="240" cy="94" r="2.8" fill="#5cc8ff" />
+              <rect x="182" y="16" width="116" height="24" rx="5" fill="rgba(8,18,36,0.92)" stroke="rgba(92,200,255,0.52)" stroke-width="1" />
+              <text x="240" y="32" text-anchor="middle" fill="#92e2ff" font-weight="600">B 环 · 最致密主环</text>
+
+              <!-- 卡西尼环缝 -->
+              <polyline points="354,104 354,56 372,56" fill="none" stroke="rgba(92,200,255,0.62)" stroke-width="1.1" />
+              <circle cx="354" cy="104" r="2.6" fill="#7fd6ff" />
+              <rect x="374" y="42" width="96" height="24" rx="5" fill="rgba(6,11,24,0.9)" stroke="rgba(92,200,255,0.36)" stroke-width="1" />
+              <text x="422" y="58" text-anchor="middle" fill="#8ad8ff" font-weight="600">卡西尼缝 4800km</text>
+
+              <!-- A 环 -->
+              <polyline points="424,146 424,232 396,232" fill="none" stroke="rgba(235,214,172,0.58)" stroke-width="1.1" />
+              <circle cx="424" cy="146" r="2.6" fill="#e8d6b2" />
+              <rect x="304" y="218" width="90" height="24" rx="5" fill="rgba(6,11,24,0.9)" stroke="rgba(235,214,172,0.34)" stroke-width="1" />
+              <text x="349" y="234" text-anchor="middle" fill="#f0dfb8" font-weight="600">A 环 (含恩克缝)</text>
+            </g>
+
+            <!-- 底部径向尺度标尺 -->
+            <g pointer-events="none" font-size="9.5" fill="#8b9bb8">
+              <line x1="240" y1="272" x2="452" y2="272" stroke="rgba(140,185,255,0.45)" stroke-width="1.1" />
+              <line x1="240" y1="267" x2="240" y2="277" stroke="rgba(140,185,255,0.55)" stroke-width="1.1" />
+              <line x1="350" y1="269" x2="350" y2="275" stroke="rgba(140,185,255,0.4)" stroke-width="1" />
+              <line x1="412" y1="269" x2="412" y2="275" stroke="rgba(140,185,255,0.4)" stroke-width="1" />
+              <line x1="452" y1="267" x2="452" y2="277" stroke="rgba(140,185,255,0.55)" stroke-width="1.1" />
+              <text x="240" y="290" text-anchor="middle">土星中心</text>
+              <text x="350" y="290" text-anchor="middle">9.2万 km</text>
+              <text x="412" y="290" text-anchor="middle">12.2万 km</text>
+              <text x="452" y="290" text-anchor="end">13.7万 km</text>
             </g>
           </svg>
         </div>

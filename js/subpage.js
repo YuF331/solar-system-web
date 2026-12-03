@@ -410,12 +410,35 @@
       }
       if (!found) found = DATA.sunLayers[0];
 
-      // 同步 SVG 圈层高亮
+      // 同步 SVG 圈层高亮与右侧引线标注框高亮
       document.querySelectorAll("[data-sun-layer]").forEach(function (el) {
         var active = el.getAttribute("data-sun-layer") === found.id;
         el.setAttribute("stroke", active ? "#5cc8ff" : "rgba(255, 224, 168, 0.3)");
         el.setAttribute("stroke-width", active ? "3.5" : "1.2");
         el.style.opacity = active ? "1" : "0.78";
+      });
+
+      document.querySelectorAll("[data-sun-callout]").forEach(function (grp) {
+        var active = grp.getAttribute("data-sun-callout") === found.id;
+        var rect = grp.querySelector("rect");
+        var line = grp.querySelector("polyline");
+        var dot = grp.querySelector("circle");
+        var title = grp.querySelector("text");
+        if (rect) {
+          rect.setAttribute("stroke", active ? "rgba(92, 200, 255, 0.78)" : "rgba(140, 185, 255, 0.22)");
+          rect.setAttribute("stroke-width", active ? "1.4" : "1");
+          rect.setAttribute("fill", active ? "rgba(10, 24, 48, 0.96)" : "rgba(7, 12, 24, 0.88)");
+        }
+        if (line) {
+          line.setAttribute("stroke", active ? "rgba(92, 200, 255, 0.88)" : "rgba(255, 210, 148, 0.44)");
+          line.setAttribute("stroke-width", active ? "1.5" : "1.05");
+        }
+        if (dot) {
+          dot.setAttribute("fill", active ? "#5cc8ff" : "#ffb86c");
+        }
+        if (title) {
+          title.setAttribute("fill", active ? "#94e4ff" : "#eef4ff");
+        }
       });
 
       // 同步按钮高亮
@@ -1028,18 +1051,26 @@
           })
           .join("");
 
+        var badgeX = Math.max(xL + 56, Math.min(xR - 56, curX));
+        var badgeY = curY > yMid ? curY - 28 : curY + 18;
         trajSvg.innerHTML =
-          '<line x1="' + xL + '" y1="' + yTop + '" x2="' + xR + '" y2="' + yTop + '" stroke="rgba(255,198,109,0.42)" stroke-dasharray="5 4"/>' +
-          '<line x1="' + xL + '" y1="' + yMid + '" x2="' + xR + '" y2="' + yMid + '" stroke="rgba(92,200,255,0.52)" stroke-width="1.4"/>' +
-          '<line x1="' + xL + '" y1="' + yBot + '" x2="' + xR + '" y2="' + yBot + '" stroke="rgba(255,198,109,0.42)" stroke-dasharray="5 4"/>' +
-          '<text x="10" y="' + (yTop + 4) + '" fill="#ffd085" font-size="11">23°26′N</text>' +
-          '<text x="10" y="' + (yMid + 4) + '" fill="#7fd8ff" font-size="11">0° 赤道</text>' +
-          '<text x="10" y="' + (yBot + 4) + '" fill="#ffd085" font-size="11">23°26′S</text>' +
+          '<title>太阳直射点一年在南北回归线间的正弦回归轨迹</title>' +
+          // 南北半球微淡分区底带
+          '<rect x="' + xL + '" y="' + yTop + '" width="' + spanX + '" height="' + (yMid - yTop) + '" fill="rgba(255,176,84,0.045)"/>' +
+          '<rect x="' + xL + '" y="' + yMid + '" width="' + spanX + '" height="' + (yBot - yMid) + '" fill="rgba(92,200,255,0.045)"/>' +
+          '<line x1="' + xL + '" y1="' + yTop + '" x2="' + xR + '" y2="' + yTop + '" stroke="rgba(255,198,109,0.46)" stroke-dasharray="5 4"/>' +
+          '<line x1="' + xL + '" y1="' + yMid + '" x2="' + xR + '" y2="' + yMid + '" stroke="rgba(92,200,255,0.56)" stroke-width="1.4"/>' +
+          '<line x1="' + xL + '" y1="' + yBot + '" x2="' + xR + '" y2="' + yBot + '" stroke="rgba(255,198,109,0.46)" stroke-dasharray="5 4"/>' +
+          '<text x="10" y="' + (yTop + 4) + '" fill="#ffd085" font-size="11" font-weight="600">23°26′N</text>' +
+          '<text x="10" y="' + (yMid + 4) + '" fill="#7fd8ff" font-size="11" font-weight="600">0° 赤道</text>' +
+          '<text x="10" y="' + (yBot + 4) + '" fill="#ffd085" font-size="11" font-weight="600">23°26′S</text>' +
           mSvg +
-          '<path d="' + pathD + '" fill="none" stroke="rgba(255,168,72,0.88)" stroke-width="2.6"/>' +
+          '<path d="' + pathD + '" fill="none" stroke="rgba(255,168,72,0.9)" stroke-width="2.6" stroke-linecap="round"/>' +
           '<line x1="' + xL + '" y1="' + curY.toFixed(1) + '" x2="' + curX.toFixed(1) + '" y2="' + curY.toFixed(1) + '" stroke="rgba(255,212,110,0.48)" stroke-dasharray="3 3"/>' +
-          '<circle cx="' + curX.toFixed(1) + '" cy="' + curY.toFixed(1) + '" r="11" fill="rgba(255,157,59,0.32)"/>' +
-          '<circle cx="' + curX.toFixed(1) + '" cy="' + curY.toFixed(1) + '" r="5.5" fill="#ffe68c" stroke="#ff7a22" stroke-width="1.8"/>';
+          '<circle cx="' + curX.toFixed(1) + '" cy="' + curY.toFixed(1) + '" r="11" fill="rgba(255,157,59,0.3)"/>' +
+          '<circle cx="' + curX.toFixed(1) + '" cy="' + curY.toFixed(1) + '" r="5.5" fill="#ffe68c" stroke="#ff7a22" stroke-width="1.8"/>' +
+          '<rect x="' + (badgeX - 52).toFixed(1) + '" y="' + (badgeY - 12).toFixed(1) + '" width="104" height="20" rx="5" fill="rgba(7,14,30,0.92)" stroke="rgba(255,190,92,0.52)" stroke-width="1"/>' +
+          '<text x="' + badgeX.toFixed(1) + '" y="' + (badgeY + 1.5).toFixed(1) + '" text-anchor="middle" fill="#ffe3a8" font-size="10" font-weight="600">δ = ' + fmtLatLabel(decl) + "</text>";
       }
 
       if (subsolarBar) {
@@ -1136,9 +1167,28 @@
           var arcEndX = shadowEndX - Math.cos(hRad) * arcR;
           var arcEndY = groundY - Math.sin(hRad) * arcR;
 
+          // 天顶量角刻度（30° / 60° / 90°）
+          var ticksSvg = [30, 60, 90]
+            .map(function (deg) {
+              var tr = deg * (Math.PI / 180);
+              var tx1 = poleX - Math.cos(tr) * (skyR - 5);
+              var ty1 = groundY - Math.sin(tr) * (skyR - 5);
+              var tx2 = poleX - Math.cos(tr) * (skyR + 3);
+              var ty2 = groundY - Math.sin(tr) * (skyR + 3);
+              var lx = poleX - Math.cos(tr) * (skyR + 15);
+              var ly = groundY - Math.sin(tr) * (skyR + 15) + 3;
+              return (
+                '<line x1="' + tx1.toFixed(1) + '" y1="' + ty1.toFixed(1) + '" x2="' + tx2.toFixed(1) + '" y2="' + ty2.toFixed(1) + '" stroke="rgba(140,185,255,0.38)" stroke-width="1"/>' +
+                '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" fill="#6f85aa" font-size="9">' + deg + "°</text>"
+              );
+            })
+            .join("");
+
           elevSvg.innerHTML =
-            '<path d="M 62 ' + groundY + ' A 148 148 0 0 1 358 ' + groundY + '" fill="none" stroke="rgba(140,185,255,0.16)" stroke-dasharray="4 5"/>' +
-            '<line x1="24" y1="' + groundY + '" x2="396" y2="' + groundY + '" stroke="rgba(140,185,255,0.5)" stroke-width="2"/>' +
+            '<title>正午太阳高度角与地面日影几何图</title>' +
+            '<path d="M 62 ' + groundY + ' A 148 148 0 0 1 358 ' + groundY + '" fill="none" stroke="rgba(140,185,255,0.18)" stroke-dasharray="4 5"/>' +
+            ticksSvg +
+            '<line x1="24" y1="' + groundY + '" x2="396" y2="' + groundY + '" stroke="rgba(140,185,255,0.52)" stroke-width="1.8"/>' +
             // 太阳入射光线（穿过杆顶落到影端）
             '<line x1="' + sunX.toFixed(1) + '" y1="' + sunY.toFixed(1) + '" x2="' + shadowEndX.toFixed(1) + '" y2="' + groundY + '" stroke="#ffd26e" stroke-width="2" stroke-dasharray="6 4"/>' +
             // 地面日影高亮线段
@@ -1147,14 +1197,16 @@
             '<line x1="' + poleX + '" y1="' + groundY + '" x2="' + poleX + '" y2="' + poleTopY + '" stroke="#eef6ff" stroke-width="3.5" stroke-linecap="round"/>' +
             // 高度角弧线
             (shadowPx > 28
-              ? '<path d="M ' + arcStartX.toFixed(1) + ' ' + groundY + ' A ' + arcR + ' ' + arcR + ' 0 0 1 ' + arcEndX.toFixed(1) + ' ' + arcEndY.toFixed(1) + '" fill="none" stroke="#ff9d3b" stroke-width="2"/>'
+              ? '<path d="M ' + arcStartX.toFixed(1) + ' ' + groundY + ' A ' + arcR + ' ' + arcR + ' 0 0 1 ' + arcEndX.toFixed(1) + ' ' + arcEndY.toFixed(1) + '" fill="none" stroke="#ff9d3b" stroke-width="2.2"/>'
               : "") +
             // 太阳光球
             '<circle cx="' + sunX.toFixed(1) + '" cy="' + sunY.toFixed(1) + '" r="14" fill="rgba(255,157,59,0.28)"/>' +
             '<circle cx="' + sunX.toFixed(1) + '" cy="' + sunY.toFixed(1) + '" r="7" fill="#ffe68c" stroke="#ff7a22" stroke-width="1.6"/>' +
-            '<text x="' + poleX + '" y="' + (poleTopY - 8) + '" text-anchor="middle" fill="#dceaff" font-size="11">1m 标杆</text>' +
-            '<text x="' + ((poleX + shadowEndX) / 2).toFixed(1) + '" y="' + (groundY + 20) + '" text-anchor="middle" fill="#7fd8ff" font-size="11">正午日影 ' + shadowLenText.split("（")[0] + "</text>" +
-            '<text x="38" y="34" fill="#ffd27d" font-size="12" font-weight="600">正午太阳高度角 H = ' + fmtDegMin(clampedH) + "</text>";
+            '<rect x="' + (poleX - 28) + '" y="' + (poleTopY - 24) + '" width="56" height="17" rx="4" fill="rgba(6,11,24,0.88)" />' +
+            '<text x="' + poleX + '" y="' + (poleTopY - 12) + '" text-anchor="middle" fill="#dceaff" font-size="10.5" font-weight="600">1m 标杆</text>' +
+            '<text x="' + ((poleX + shadowEndX) / 2).toFixed(1) + '" y="' + (groundY + 21) + '" text-anchor="middle" fill="#7fd8ff" font-size="10.5" font-weight="600">正午日影 ' + shadowLenText.split("（")[0] + "</text>" +
+            '<rect x="20" y="14" width="166" height="24" rx="5" fill="rgba(8,16,32,0.9)" stroke="rgba(255,190,92,0.45)" stroke-width="1"/>' +
+            '<text x="103" y="30" text-anchor="middle" fill="#ffd88e" font-size="11.5" font-weight="700">正午高度角 H = ' + fmtDegMin(clampedH) + "</text>";
         }
       }
     }
@@ -1510,26 +1562,51 @@
     var photonProgEl = document.getElementById("photon-progress");
     var currentTargetAu = 1.0;
 
-    // 工具 ①：各星球体重换算器
-    function renderWeights(earthKg) {
+    // 工具 ①：各星球体重换算器（就地更新数值 + 遥测数字平滑滚动）
+    var weightValueEls = null;
+    function renderWeights(earthKg, animate) {
       if (!weightGrid) return;
       var kg = Math.max(1, Math.min(500, isNaN(earthKg) ? 60 : earthKg));
-      weightGrid.innerHTML = DATA.bodies
-        .map(function (b) {
-          var eq = kg * b.gravityRatio;
-          var formatted = eq >= 100 ? eq.toFixed(1) : eq.toFixed(2);
-          return (
-            '<div class="weight-card">' +
-            '  <div class="weight-card-head">' +
-            '    <span><span class="scale-dot" style="display:inline-block;margin-right:7px;background:' + b.color + '"></span>' + b.name + "</span>" +
-            '    <span class="spec-label tabular">' + b.gravityRatio.toFixed(2) + " g</span>" +
-            "  </div>" +
-            '  <div class="weight-value tabular">' + formatted + " kg</div>" +
-            '  <div class="weight-meta tabular">表面重力：' + b.gravityMs2.toFixed(2) + " m/s²</div>" +
-            "</div>"
-          );
-        })
-        .join("");
+      if (!weightValueEls) {
+        weightGrid.innerHTML = DATA.bodies
+          .map(function (b) {
+            var eq = kg * b.gravityRatio;
+            var formatted = eq >= 100 ? eq.toFixed(1) : eq.toFixed(2);
+            return (
+              '<div class="weight-card">' +
+              '  <div class="weight-card-head">' +
+              '    <span><span class="scale-dot" style="display:inline-block;margin-right:7px;background:' + b.color + '"></span>' + b.name + "</span>" +
+              '    <span class="spec-label tabular">' + b.gravityRatio.toFixed(2) + " g</span>" +
+              "  </div>" +
+              '  <div class="weight-value tabular" data-weight-body="' + b.id + '">' + formatted + " kg</div>" +
+              '  <div class="weight-meta tabular">表面重力：' + b.gravityMs2.toFixed(2) + " m/s²</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+        weightValueEls = {};
+        DATA.bodies.forEach(function (b) {
+          var el = weightGrid.querySelector('[data-weight-body="' + b.id + '"]');
+          if (el) {
+            el._countVal = kg * b.gravityRatio;
+            weightValueEls[b.id] = el;
+          }
+        });
+        return;
+      }
+
+      DATA.bodies.forEach(function (b) {
+        var el = weightValueEls[b.id];
+        if (!el) return;
+        var eq = kg * b.gravityRatio;
+        var dec = eq >= 100 ? 1 : 2;
+        if (animate && UI && UI.animateNumber) {
+          UI.animateNumber(el, eq, { decimals: dec, suffix: " kg", duration: 280 });
+        } else {
+          el._countVal = eq;
+          el.textContent = eq.toFixed(dec) + " kg";
+        }
+      });
     }
 
     if (weightInput && weightSlider) {
@@ -1537,15 +1614,15 @@
         var v = parseFloat(weightInput.value);
         if (!isNaN(v)) {
           weightSlider.value = String(Math.max(1, Math.min(500, v)));
-          renderWeights(v);
+          renderWeights(v, true);
         }
       });
       weightSlider.addEventListener("input", function () {
         var v = parseFloat(weightSlider.value);
         weightInput.value = String(v);
-        renderWeights(v);
+        renderWeights(v, false);
       });
-      renderWeights(parseFloat(weightInput.value) || 60);
+      renderWeights(parseFloat(weightInput.value) || 60, false);
     }
 
     // 工具 ②：天文单位（AU）光速耗时测算
@@ -1573,8 +1650,20 @@
       var km = au * DATA.auInKm;
       var seconds = km / DATA.lightSpeedKmS;
 
-      if (lightAuVal) lightAuVal.textContent = au.toFixed(2) + " AU";
-      if (lightKmVal) lightKmVal.textContent = (km / 1e8).toFixed(2) + " 亿 km";
+      if (lightAuVal) {
+        if (UI && UI.animateNumber) {
+          UI.animateNumber(lightAuVal, au, { decimals: 2, suffix: " AU", duration: 320 });
+        } else {
+          lightAuVal.textContent = au.toFixed(2) + " AU";
+        }
+      }
+      if (lightKmVal) {
+        if (UI && UI.animateNumber) {
+          UI.animateNumber(lightKmVal, km / 1e8, { decimals: 2, suffix: " 亿 km", duration: 320 });
+        } else {
+          lightKmVal.textContent = (km / 1e8).toFixed(2) + " 亿 km";
+        }
+      }
       if (lightTimeVal) lightTimeVal.textContent = formatLightTime(seconds);
 
       if (lightBeamBar) {

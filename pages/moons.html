@@ -51,7 +51,9 @@
 
       <div class="split-2col">
         <div class="svg-stage">
-          <svg viewBox="0 0 420 420" role="img" aria-label="内太阳系与主小行星带分布示意图">
+          <svg viewBox="0 0 430 430" role="img" aria-labelledby="belt-svg-title belt-svg-desc">
+            <title id="belt-svg-title">内太阳系与主小行星带轨道分布图</title>
+            <desc id="belt-svg-desc">展示太阳、水金地火轨道、2.2至3.2天文单位主小行星带及木星轨道的相对位置。</desc>
             <defs>
               <radialGradient id="beltSunGlow" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stop-color="#fff4c8" />
@@ -60,23 +62,30 @@
               </radialGradient>
             </defs>
 
+            <!-- 精密坐标准星 -->
+            <g pointer-events="none" stroke="rgba(140,185,255,0.1)" stroke-width="1">
+              <line x1="16" y1="212" x2="414" y2="212" stroke-dasharray="3 5" />
+              <line x1="215" y1="16" x2="215" y2="404" stroke-dasharray="3 5" />
+            </g>
+
             <!-- 太阳 -->
-            <circle cx="210" cy="210" r="24" fill="url(#beltSunGlow)" />
-            <circle cx="210" cy="210" r="10" fill="#ffd978" />
-            <text x="210" y="236" text-anchor="middle" fill="#ffd99a" font-size="11">太阳</text>
+            <circle cx="215" cy="212" r="24" fill="url(#beltSunGlow)" />
+            <circle cx="215" cy="212" r="9.5" fill="#ffe184" />
+            <rect x="196" y="226" width="38" height="16" rx="4" fill="rgba(6,11,24,0.88)" />
+            <text x="215" y="237.5" text-anchor="middle" fill="#ffd99a" font-size="10.5" font-weight="600">太阳</text>
 
             <!-- 类地行星轨道：水、金、地、火 -->
-            <circle cx="210" cy="210" r="42" fill="none" stroke="rgba(140,185,255,0.22)" stroke-width="1" />
-            <circle cx="210" cy="210" r="64" fill="none" stroke="rgba(140,185,255,0.22)" stroke-width="1" />
-            <circle cx="210" cy="210" r="88" fill="none" stroke="rgba(92,200,255,0.34)" stroke-width="1.2" />
-            <circle cx="210" cy="210" r="114" fill="none" stroke="rgba(214,104,68,0.42)" stroke-width="1.2" />
+            <circle cx="215" cy="212" r="42" fill="none" stroke="rgba(140,185,255,0.2)" stroke-width="1" />
+            <circle cx="215" cy="212" r="64" fill="none" stroke="rgba(140,185,255,0.22)" stroke-width="1" />
+            <circle cx="215" cy="212" r="88" fill="none" stroke="rgba(92,200,255,0.38)" stroke-width="1.2" />
+            <circle cx="215" cy="212" r="114" fill="none" stroke="rgba(214,104,68,0.44)" stroke-width="1.2" />
 
             <!-- 可点击主小行星带区域（位于火星与木星之间） -->
             <circle
               id="svg-asteroid-belt-zone"
               class="svg-clickable"
-              cx="210"
-              cy="210"
+              cx="215"
+              cy="212"
               r="148"
               fill="none"
               stroke="#5cc8ff"
@@ -85,29 +94,41 @@
               stroke-dasharray="3 6"
             />
             <circle
-              cx="210"
-              cy="210"
+              cx="215"
+              cy="212"
               r="148"
               fill="none"
-              stroke="rgba(235, 224, 200, 0.45)"
+              stroke="rgba(235, 224, 200, 0.48)"
               stroke-width="14"
               stroke-dasharray="1.5 9"
               pointer-events="none"
             />
-            <text x="210" y="67" text-anchor="middle" fill="#a8e2ff" font-size="11.5" font-weight="600" pointer-events="none">主小行星带（点击交互）</text>
+            <!-- 遮罩胶囊标注主带 -->
+            <g pointer-events="none">
+              <rect x="130" y="53" width="170" height="22" rx="5" fill="rgba(7,14,30,0.9)" stroke="rgba(92,200,255,0.45)" stroke-width="1" />
+              <text x="215" y="68" text-anchor="middle" fill="#9ce0ff" font-size="11" font-weight="600">主小行星带 2.2–3.2 AU（点击）</text>
+            </g>
 
             <!-- 木星轨道 -->
-            <circle cx="210" cy="210" r="186" fill="none" stroke="rgba(216,169,123,0.4)" stroke-width="1.4" />
+            <circle cx="215" cy="212" r="186" fill="none" stroke="rgba(216,169,123,0.42)" stroke-width="1.4" />
 
-            <!-- 行星点位标记 -->
-            <circle cx="298" cy="210" r="5" fill="#4da6ff" />
-            <text x="298" y="199" text-anchor="middle" fill="#8ee0ff" font-size="10.5">地球 1.0 AU</text>
+            <!-- 谷神星（最大成员） -->
+            <circle cx="90" cy="291" r="3.5" fill="#9ce0ff" stroke="#ffffff" stroke-width="0.9" pointer-events="none" />
+            <rect x="26" y="299" width="92" height="18" rx="4" fill="rgba(6,11,24,0.88)" stroke="rgba(140,185,255,0.28)" stroke-width="0.8" pointer-events="none" />
+            <text x="72" y="311.5" text-anchor="middle" fill="#cfeaff" font-size="9.5" pointer-events="none">谷神星 2.77 AU</text>
 
-            <circle cx="116" cy="145" r="4.5" fill="#d66844" />
-            <text x="116" y="135" text-anchor="middle" fill="#f3a688" font-size="10.5">火星 1.52 AU</text>
+            <!-- 行星点位标记（带深底遮罩防压线） -->
+            <circle cx="303" cy="212" r="5" fill="#4da6ff" stroke="#dff4ff" stroke-width="1" />
+            <rect x="268" y="184" width="72" height="18" rx="4" fill="rgba(6,11,24,0.88)" />
+            <text x="304" y="196.5" text-anchor="middle" fill="#8ee0ff" font-size="10">地球 1.0 AU</text>
 
-            <circle cx="342" cy="342" r="9.5" fill="#d8a97b" />
-            <text x="342" y="366" text-anchor="middle" fill="#f0c898" font-size="11">木星 5.20 AU</text>
+            <circle cx="121" cy="147" r="4.5" fill="#d66844" stroke="#ffd8c8" stroke-width="0.9" />
+            <rect x="81" y="120" width="78" height="18" rx="4" fill="rgba(6,11,24,0.88)" />
+            <text x="120" y="132.5" text-anchor="middle" fill="#f5ad92" font-size="10">火星 1.52 AU</text>
+
+            <circle cx="347" cy="344" r="9.5" fill="#d8a97b" stroke="#ffe5c4" stroke-width="1" />
+            <rect x="302" y="360" width="90" height="19" rx="4" fill="rgba(6,11,24,0.9)" stroke="rgba(216,169,123,0.3)" stroke-width="0.8" />
+            <text x="347" y="373" text-anchor="middle" fill="#f3cfa2" font-size="10.5" font-weight="600">木星 5.20 AU</text>
           </svg>
         </div>
 
@@ -132,49 +153,77 @@
 
       <div class="split-2col">
         <div class="svg-stage">
-          <svg viewBox="0 0 460 250" role="img" aria-label="哈雷彗星极扁逆行椭圆轨道与太阳位置示意图">
+          <svg viewBox="0 0 470 272" role="img" aria-labelledby="halley-svg-title halley-svg-desc">
+            <title id="halley-svg-title">哈雷彗星 1P/Halley 极扁逆行椭圆轨道图</title>
+            <desc id="halley-svg-desc">展示哈雷彗星以太阳为左焦点的0.967高偏心率逆行轨道，以及近日点、2026年回归途中和远日点三个交互节点。</desc>
             <defs>
               <radialGradient id="halleySun" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stop-color="#fff4c8" />
                 <stop offset="50%" stop-color="#ff9d3b" />
                 <stop offset="100%" stop-color="rgba(255,94,26,0)" />
               </radialGradient>
+              <marker id="halleyArrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 1 1 L 7 4 L 1 7 z" fill="#7be3ff" />
+              </marker>
             </defs>
 
-            <!-- 内太阳系与海王星轨道参考圈（以太阳为左焦点） -->
-            <circle cx="96" cy="125" r="24" fill="none" stroke="rgba(92,200,255,0.35)" stroke-dasharray="3 3" />
-            <circle cx="96" cy="125" r="110" fill="none" stroke="rgba(216,169,123,0.22)" stroke-dasharray="4 4" />
-            <circle cx="96" cy="125" r="275" fill="none" stroke="rgba(67,116,240,0.28)" stroke-dasharray="5 5" />
+            <!-- 轨道长轴参考线 -->
+            <line x1="28" y1="122" x2="448" y2="122" stroke="rgba(140,185,255,0.12)" stroke-dasharray="3 5" />
 
-            <!-- 哈雷彗星偏心椭圆轨道（e=0.967 视觉示意） -->
-            <ellipse cx="242" cy="125" rx="180" ry="62" fill="none" stroke="#7be3ff" stroke-width="1.8" stroke-opacity="0.72" />
+            <!-- 内太阳系与海王星轨道参考圈（以太阳为左焦点） -->
+            <circle cx="102" cy="122" r="24" fill="none" stroke="rgba(92,200,255,0.36)" stroke-dasharray="3 3" />
+            <circle cx="102" cy="122" r="112" fill="none" stroke="rgba(216,169,123,0.22)" stroke-dasharray="4 4" />
+            <circle cx="102" cy="122" r="272" fill="none" stroke="rgba(86,132,248,0.28)" stroke-dasharray="5 5" />
+
+            <!-- 哈雷彗星偏心椭圆轨道（e=0.967 视觉示意）+ 逆行方向箭头 -->
+            <ellipse cx="246" cy="122" rx="178" ry="60" fill="none" stroke="#7be3ff" stroke-width="1.9" stroke-opacity="0.78" />
+            <path d="M 278 180 L 234 182" fill="none" stroke="#7be3ff" stroke-width="1.9" marker-end="url(#halleyArrow)" />
 
             <!-- 太阳（位于左焦点） -->
-            <circle cx="96" cy="125" r="18" fill="url(#halleySun)" />
-            <circle cx="96" cy="125" r="7.5" fill="#ffe184" />
-            <text x="96" y="156" text-anchor="middle" fill="#ffd696" font-size="11">太阳</text>
-            <text x="96" y="94" text-anchor="middle" fill="#7fc8ff" font-size="10">地球 1 AU</text>
-            <text x="372" y="42" text-anchor="middle" fill="#7ba2ff" font-size="10">海王星轨道 30 AU</text>
+            <circle cx="102" cy="122" r="18" fill="url(#halleySun)" />
+            <circle cx="102" cy="122" r="7.5" fill="#ffe184" />
+            <rect x="84" y="142" width="36" height="16" rx="4" fill="rgba(6,11,24,0.88)" />
+            <text x="102" y="153.5" text-anchor="middle" fill="#ffd696" font-size="10.5" font-weight="600">太阳</text>
 
-            <!-- 可点击关键轨道节点 -->
+            <rect x="66" y="76" width="72" height="17" rx="4" fill="rgba(6,11,24,0.86)" />
+            <text x="102" y="88" text-anchor="middle" fill="#7fc8ff" font-size="9.5">地球 1.0 AU</text>
+
+            <rect x="310" y="24" width="106" height="18" rx="4" fill="rgba(6,11,24,0.86)" />
+            <text x="363" y="36.5" text-anchor="middle" fill="#8bb0ff" font-size="9.5">海王星轨道 30 AU</text>
+
+            <!-- 可点击关键轨道节点（深底遮罩防压线） -->
             <g data-halley-node="perihelion" class="svg-clickable">
-              <circle cx="62" cy="125" r="9" fill="rgba(123,227,255,0.28)" stroke="#5cc8ff" stroke-width="2" />
-              <circle cx="62" cy="125" r="4" fill="#ffffff" />
-              <text x="62" y="182" text-anchor="middle" fill="#8eeeff" font-size="11" font-weight="600">近日点 0.59 AU</text>
-              <text x="62" y="197" text-anchor="middle" fill="#8b9bb8" font-size="10">1986 / 2061</text>
+              <polyline points="68,122 68,170" fill="none" stroke="rgba(123,227,255,0.55)" stroke-width="1.1" />
+              <circle cx="68" cy="122" r="9" fill="rgba(123,227,255,0.28)" stroke="#ffffff" stroke-width="2.4" />
+              <circle cx="68" cy="122" r="3.8" fill="#ffffff" />
+              <rect x="14" y="170" width="110" height="32" rx="5" fill="rgba(8,18,36,0.92)" stroke="rgba(92,200,255,0.48)" stroke-width="1" />
+              <text x="69" y="184" text-anchor="middle" fill="#92eeff" font-size="10.5" font-weight="600">近日点 0.59 AU</text>
+              <text x="69" y="197" text-anchor="middle" fill="#9fb2cf" font-size="9.5">1986 / 2061 掠日</text>
             </g>
 
             <g data-halley-node="current" class="svg-clickable">
-              <circle cx="380" cy="166" r="8" fill="rgba(123,227,255,0.22)" stroke="#7be3ff" stroke-width="1.6" />
-              <circle cx="380" cy="166" r="3.5" fill="#c8f6ff" />
-              <text x="360" y="212" text-anchor="middle" fill="#b4ecff" font-size="11">2026 启程回归</text>
+              <polyline points="384,162 384,194" fill="none" stroke="rgba(123,227,255,0.5)" stroke-width="1.1" />
+              <circle cx="384" cy="162" r="8" fill="rgba(123,227,255,0.22)" stroke="#7be3ff" stroke-width="1.6" />
+              <circle cx="384" cy="162" r="3.5" fill="#c8f6ff" />
+              <rect x="320" y="194" width="124" height="22" rx="5" fill="rgba(7,14,30,0.9)" stroke="rgba(123,227,255,0.32)" stroke-width="1" />
+              <text x="382" y="208.5" text-anchor="middle" fill="#bceeff" font-size="10.5" font-weight="600">2026 启程回归 (34.5 AU)</text>
             </g>
 
             <g data-halley-node="aphelion" class="svg-clickable">
-              <circle cx="422" cy="125" r="8" fill="rgba(123,227,255,0.2)" stroke="#7be3ff" stroke-width="1.6" />
-              <circle cx="422" cy="125" r="3.5" fill="#8bc2e6" />
-              <text x="404" y="105" text-anchor="middle" fill="#9dc2e6" font-size="11">远日点 35.1 AU</text>
-              <text x="404" y="88" text-anchor="middle" fill="#8b9bb8" font-size="10">2023 年底经过</text>
+              <polyline points="424,122 424,96" fill="none" stroke="rgba(123,227,255,0.45)" stroke-width="1.1" />
+              <circle cx="424" cy="122" r="8" fill="rgba(123,227,255,0.2)" stroke="#7be3ff" stroke-width="1.6" />
+              <circle cx="424" cy="122" r="3.5" fill="#8bc2e6" />
+              <rect x="342" y="64" width="116" height="32" rx="5" fill="rgba(7,14,30,0.9)" stroke="rgba(123,227,255,0.28)" stroke-width="1" />
+              <text x="400" y="78" text-anchor="middle" fill="#a8d2f4" font-size="10.5" font-weight="600">远日点 35.1 AU</text>
+              <text x="400" y="91" text-anchor="middle" fill="#8b9bb8" font-size="9.5">2023 年底折返</text>
+            </g>
+
+            <!-- 底部水平图例条 -->
+            <g pointer-events="none" font-size="9.5" fill="#8b9bb8">
+              <line x1="20" y1="252" x2="40" y2="252" stroke="#7be3ff" stroke-width="1.8" />
+              <text x="46" y="255.5">哈雷逆行轨道（偏心率 e = 0.967，倾角 162.3°）</text>
+              <line x1="286" y1="252" x2="306" y2="252" stroke="rgba(140,185,255,0.45)" stroke-width="1.2" stroke-dasharray="4 3" />
+              <text x="312" y="255.5">行星参考轨道</text>
             </g>
           </svg>
         </div>

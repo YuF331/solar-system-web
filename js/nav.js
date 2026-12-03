@@ -69,9 +69,137 @@
       "      <small>SOLAR SYSTEM 3D</small>" +
       "    </span>" +
       "  </a>" +
-      '  <nav class="site-nav" aria-label="全站主导航">' + navHtml + "</nav>" +
+      '  <nav class="site-nav" aria-label="全站主导航">' +
+      '    <span class="nav-glider" aria-hidden="true"></span>' +
+      navHtml +
+      "  </nav>" +
       '  <div class="header-right">' + rightHtml + "</div>" +
       "</div>";
+
+    initNavGlider(host.querySelector(".site-nav"));
+  }
+
+  function initNavGlider(navEl) {
+    if (!navEl) return;
+    var glider = navEl.querySelector(".nav-glider");
+    var links = navEl.querySelectorAll(".site-nav-link");
+    var activeLink = navEl.querySelector(".site-nav-link.is-active") || links[0];
+    if (!glider || !activeLink) return;
+
+    navEl.classList.add("has-glider");
+
+    function placeOn(target, instant) {
+      if (!target) return;
+      var x = target.offsetLeft;
+      var w = target.offsetWidth;
+      if (w <= 0) return;
+      if (instant) {
+        glider.style.transition = "none";
+      }
+      glider.style.width = w + "px";
+      glider.style.transform = "translateX(" + x + "px)";
+      glider.classList.add("is-ready");
+      if (instant) {
+        void glider.offsetWidth;
+        glider.style.transition = "";
+      }
+    }
+
+    requestAnimationFrame(function () {
+      placeOn(activeLink, true);
+    });
+
+    links.forEach(function (link) {
+      link.addEventListener("mouseenter", function () {
+        placeOn(link, false);
+      });
+      link.addEventListener("focus", function () {
+        placeOn(link, false);
+      });
+    });
+
+    navEl.addEventListener("mouseleave", function () {
+      placeOn(activeLink, false);
+    });
+    navEl.addEventListener("focusout", function (e) {
+      if (!navEl.contains(e.relatedTarget)) {
+        placeOn(activeLink, false);
+      }
+    });
+
+    global.addEventListener("resize", function () {
+      placeOn(activeLink, true);
+    });
+  }
+
+  /* 全局轻量鼠标星光聚光追踪（React Bits Spotlight 风格，单事件委托零负担） */
+  function initSpotlightSurfaces() {
+    if (global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    var selector = ".spotlight-surface, .body-card, .portal-card, .textbook-card, .detail-readout";
+    document.addEventListener(
+      "pointermove",
+      function (e) {
+        if (e.pointerType === "touch") return;
+        var card = e.target && e.target.closest ? e.target.closest(selector) : null;
+        if (!card) return;
+        var rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", (e.clientX - rect.left).toFixed(1) + "px");
+        card.style.setProperty("--my", (e.clientY - rect.top).toFixed(1) + "px");
+      },
+      { passive: true }
+    );
+  }
+
+  /* 通用天文遥测数字平滑滚动器（React Bits CountUp 风格，指数缓出 + 尊重减弱动效） */
+  function animateNumber(el, targetVal, opts) {
+    if (!el || typeof targetVal !== "number" || !isFinite(targetVal)) return;
+    opts = opts || {};
+    var decimals = typeof opts.decimals === "number" ? opts.decimals : 1;
+    var prefix = opts.prefix || "";
+    var suffix = opts.suffix || "";
+    var duration = opts.duration || 420;
+    var formatFn = opts.format;
+
+    function renderVal(v) {
+      el.textContent = formatFn ? formatFn(v) : prefix + v.toFixed(decimals) + suffix;
+    }
+
+    var reduce =
+      global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !global.requestAnimationFrame) {
+      el._countVal = targetVal;
+      renderVal(targetVal);
+      return;
+    }
+
+    if (el._countRaf) {
+      cancelAnimationFrame(el._countRaf);
+    }
+    var startVal = typeof el._countVal === "number" ? el._countVal : targetVal * 0.72;
+    if (Math.abs(targetVal - startVal) < 0.0001) {
+      el._countVal = targetVal;
+      renderVal(targetVal);
+      return;
+    }
+
+    var startTime = performance.now();
+    function tick(now) {
+      var t = Math.min(1, (now - startTime) / duration);
+      var eased = 1 - Math.pow(1 - t, 3.2);
+      var cur = startVal + (targetVal - startVal) * eased;
+      el._countVal = cur;
+      renderVal(cur);
+      if (t < 1) {
+        el._countRaf = requestAnimationFrame(tick);
+      } else {
+        el._countVal = targetVal;
+        renderVal(targetVal);
+        el._countRaf = null;
+      }
+    }
+    el._countRaf = requestAnimationFrame(tick);
   }
 
   function renderBreadcrumb(rootPrefix, crumbsAttr) {
@@ -135,7 +263,7 @@
 
     var p = typeof phase === "number" ? phase : 0;
     var drift = Math.sin(p) * 0.14;
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     var cssW = canvas.clientWidth || canvas.width || 110;
     var cssH = canvas.clientHeight || canvas.height || 110;
     canvas.width = Math.round(cssW * dpr);
@@ -277,7 +405,7 @@
       ctx.fill();
     }
 
-    // 柔和暗面阴影（太阳除外）
+    // 柔和暗面阴影与大气微边缘高光（太阳除外）
     if (item.id !== "sun") {
       var shade = ctx.createRadialGradient(
         cx - r * 0.38,
@@ -289,9 +417,26 @@
       );
       shade.addColorStop(0, "rgba(0,0,0,0)");
       shade.addColorStop(0.68, "rgba(2,5,14,0.18)");
-      shade.addColorStop(1, "rgba(2,5,14,0.68)");
+      shade.addColorStop(1, "rgba(2,5,14,0.72)");
       ctx.fillStyle = shade;
       ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+      // 向阳侧大气菲涅尔微亮边
+      var rimColor =
+        item.id === "earth"
+          ? "rgba(110, 210, 255, 0.55)"
+          : item.id === "venus" || item.id === "titan"
+            ? "rgba(255, 222, 148, 0.45)"
+            : item.id === "mars"
+              ? "rgba(255, 162, 118, 0.38)"
+              : item.id === "neptune" || item.id === "uranus"
+                ? "rgba(128, 226, 255, 0.48)"
+                : "rgba(235, 244, 255, 0.28)";
+      ctx.strokeStyle = rimColor;
+      ctx.lineWidth = Math.max(1.2, r * 0.048);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - ctx.lineWidth * 0.45, Math.PI * 0.92, Math.PI * 1.68);
+      ctx.stroke();
     }
 
     ctx.restore();
@@ -311,16 +456,25 @@
     var start = isBack ? Math.PI : 0;
     var end = isBack ? Math.PI * 2 : Math.PI;
 
-    ctx.lineWidth = r * 0.24;
-    ctx.strokeStyle = "rgba(235, 212, 162, 0.72)";
+    // B 环（致密亮环）
+    ctx.lineWidth = r * 0.25;
+    ctx.strokeStyle = "rgba(242, 222, 176, 0.78)";
     ctx.beginPath();
-    ctx.arc(0, 0, r * 1.54, start, end);
+    ctx.arc(0, 0, r * 1.5, start, end);
     ctx.stroke();
 
-    ctx.lineWidth = r * 0.12;
-    ctx.strokeStyle = "rgba(205, 182, 138, 0.55)";
+    // 卡西尼环缝暗隙
+    ctx.lineWidth = r * 0.06;
+    ctx.strokeStyle = "rgba(8, 12, 24, 0.72)";
     ctx.beginPath();
-    ctx.arc(0, 0, r * 1.92, start, end);
+    ctx.arc(0, 0, r * 1.72, start, end);
+    ctx.stroke();
+
+    // A 环（外层冰环）
+    ctx.lineWidth = r * 0.14;
+    ctx.strokeStyle = "rgba(216, 196, 156, 0.58)";
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.9, start, end);
     ctx.stroke();
 
     ctx.restore();
@@ -339,11 +493,13 @@
     renderHeader(rootPrefix, activeNav, showScaleBadge);
     renderBreadcrumb(rootPrefix, crumbsAttr);
     renderFooter(rootPrefix);
+    initSpotlightSurfaces();
   }
 
   global.SOLAR_UI = {
     getRootPrefix: getRootPrefix,
-    drawPlanetSphere: drawPlanetSphere
+    drawPlanetSphere: drawPlanetSphere,
+    animateNumber: animateNumber
   };
 
   if (document.readyState === "loading") {
